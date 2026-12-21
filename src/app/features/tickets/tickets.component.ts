@@ -12,49 +12,49 @@ import { Ticket, Payment } from '../../core/models/ticket.model';
   imports: [CommonModule, RouterLink, StatusBadgeComponent, PaginationComponent],
   selector: 'app-tickets',
   template: `
-    <div class="container py-4">
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3>My Tickets</h3>
-        <a routerLink="/events" class="btn btn-outline-primary btn-sm">+ Buy Tickets</a>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold text-gray-900">My Tickets</h3>
+        <a routerLink="/events" class="text-sm border border-blue-600 text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors">+ Buy Tickets</a>
       </div>
 
       @if (loading) {
-        <div class="text-center py-5"><div class="spinner-border"></div></div>
+        <div class="flex justify-center py-20">
+          <div class="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+        </div>
       } @else if (tickets.length === 0) {
-        <div class="alert alert-info">No tickets yet.</div>
+        <div class="p-4 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-sm">No tickets yet.</div>
       } @else {
-        <div class="row g-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           @for (ticket of tickets; track ticket.id) {
-            <div class="col-md-6 col-lg-4">
-              <div class="card shadow-sm h-100">
-                <div class="card-body">
-                  <div class="d-flex justify-content-between align-items-start mb-2">
-                    <h5 class="mb-0">{{ ticket.eventClass?.name || 'Ticket' }}</h5>
-                    <app-status-badge [status]="ticket.status"></app-status-badge>
-                  </div>
-                  @if (ticket.eventClass?.event) {
-                    <p class="text-muted small mb-1">
-                      {{ ticket.eventClass.event.title }} · {{ ticket.eventClass.event.eventDate | date: 'mediumDate' }}
-                    </p>
-                  }
-                  <p class="mb-2">
-                    <strong>Code:</strong> <code>{{ ticket.code }}</code>
-                    <br>
-                    <strong>Price:</strong> Rp {{ ticket.total | number }}
-                  </p>
-                  @if (ticket.status === 'PENDING' && payment) {
-                    <button class="btn btn-sm btn-warning w-100 mb-2" (click)="payNow()">
-                      Pay Now
-                    </button>
-                    <button class="btn btn-sm btn-outline-secondary w-100" (click)="refreshPayment()">
-                      Refresh Status
-                    </button>
-                  } @else if (ticket.status === 'ACTIVE') {
-                    <button class="btn btn-sm btn-outline-primary w-100" (click)="downloadTicket()">
-                      Download Ticket
-                    </button>
-                  }
-                </div>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex flex-col">
+              <div class="flex items-start justify-between mb-2">
+                <h5 class="font-semibold text-gray-900">{{ ticket.eventClass?.name || 'Ticket' }}</h5>
+                <app-status-badge [status]="ticket.status"></app-status-badge>
+              </div>
+              @if (ticket.eventClass?.event) {
+                <p class="text-sm text-gray-500 mb-2">
+                  {{ ticket.eventClass.event.title }} · {{ ticket.eventClass.event.eventDate | date: 'mediumDate' }}
+                </p>
+              }
+              <p class="text-sm text-gray-700 mb-4">
+                <span class="font-medium">Code:</span> <code class="bg-gray-100 px-1.5 py-0.5 rounded text-xs">{{ ticket.code }}</code>
+                <br>
+                <span class="font-medium">Price:</span> Rp {{ ticket.total | number }}
+              </p>
+              <div class="mt-auto space-y-2">
+                @if (ticket.status === 'PENDING' && payment) {
+                  <button class="w-full py-2 px-3 bg-amber-500 text-white text-sm font-medium rounded-lg hover:bg-amber-600 transition-colors" (click)="payNow()">
+                    Pay Now
+                  </button>
+                  <button class="w-full py-2 px-3 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors" (click)="refreshPayment()">
+                    Refresh Status
+                  </button>
+                } @else if (ticket.status === 'ACTIVE') {
+                  <button class="w-full py-2 px-3 border border-blue-600 text-blue-600 text-sm font-medium rounded-lg hover:bg-blue-50 transition-colors" (click)="downloadTicket()">
+                    Download Ticket
+                  </button>
+                }
               </div>
             </div>
           }

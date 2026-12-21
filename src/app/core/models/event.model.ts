@@ -24,7 +24,7 @@ export interface Event {
   status: EventStatus;
   isFeatured: boolean;
   serviceId: number | null;
-  service?: { id: number; name: string; slug: string; icon: string | null };
+  service?: { id: number; name: string; slug: string; description?: string; icon: string | null };
   ticketClasses: EventClass[];
 }
 

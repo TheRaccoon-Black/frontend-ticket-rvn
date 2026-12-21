@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { Event, EventClass, EventClassCreate } from '../models/event.model';
 
@@ -10,24 +11,31 @@ export class EventService {
 
   constructor(private http: HttpClient) {}
 
-  // Public
-  list(filters: { status?: string; featured?: boolean; page?: number; perPage?: number } = {}): Observable<any> {
+  list(filters: { status?: string; featured?: boolean; search?: string; page?: number; perPage?: number } = {}): Observable<Event[]> {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([k, v]) => {
       if (v !== undefined && v !== null) params.set(k, String(v));
     });
-    return this.http.get<any>(`${this.apiBase}/?${params.toString()}`);
+    const url = `${this.apiBase}?${params.toString()}`;
+    return this.http.get<any>(url).pipe(
+      map((res) => res.data?.events || []),
+      catchError((err) => {
+        console.error('[EventService] list() error:', err);
+        return of([] as Event[]);
+      })
+    );
   }
 
   getBySlug(slug: string): Observable<Event> {
-    return this.http.get<Event>(`${this.apiBase}/${slug}`);
+    return this.http.get<any>(`${this.apiBase}/${slug}`).pipe(
+      map((res) => res.data?.event || res.data),
+    );
   }
 
   getClasses(eventId: number): Observable<any> {
     return this.http.get<any>(`${this.apiBase}/${eventId}/classes`);
   }
 
-  // Admin
   adminList(page = 1, perPage = 10): Observable<any> {
     return this.http.get<any>(`${this.apiBase}/admin?page=${page}&perPage=${perPage}`);
   }
@@ -52,7 +60,6 @@ export class EventService {
     return this.http.delete(`${this.apiBase}/admin/${id}`);
   }
 
-  // Event class
   createClass(eventId: number, data: EventClassCreate & { image?: File }): Observable<EventClass> {
     const formData = new FormData();
     Object.entries(data).forEach(([k, v]) => {

@@ -19,14 +19,14 @@
     "@angular/material": "^22.3.4",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.4",
-    "@ng-bootstrap/ng-bootstrap": "^21.0.0",
     "@ngrx/effects": "^22.0.1",
     "@ngrx/store": "^22.0.1",
     "@ngrx/store-devtools": "^22.0.1",
-    "bootstrap": "^5.3.9",
-    "bootstrap-icons": "^1.13.2",
+    "@tailwindcss/postcss": "^4.3.5",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tailwindcss": "^4.3.5",
+    "tslib": "^2.3.0",
+    "zone.js": "^0.15.0"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",

@@ -1,16 +1,17 @@
-import { Routes, Route, UrlSegment } from '@angular/router';
+import { Routes } from '@angular/router';
 import { AuthGuard } from './core/guards/auth.guard';
-
-function loadFeature(path: string) {
-  return () => import(`./features/${path}/feature.routes`);
-}
 
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent),
     pathMatch: 'full',
+    loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent),
     data: { title: 'Tiket - Home' },
+  },
+  {
+    path: 'events',
+    loadComponent: () => import('./features/events/events.component').then(m => m.EventsComponent),
+    data: { title: 'Events' },
   },
   {
     path: 'events/:slug',
@@ -28,31 +29,35 @@ export const routes: Routes = [
     data: { title: 'Register' },
   },
   {
-    path: '',
+    path: 'profile',
     canActivate: [AuthGuard],
-    canActivateChild: [AuthGuard],
+    loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent),
+    data: { title: 'Profile' },
+  },
+  {
+    path: 'tickets',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./features/tickets/tickets.component').then(m => m.TicketsComponent),
+    data: { title: 'My Tickets' },
+  },
+  {
+    path: 'payments',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./features/payments/payments.component').then(m => m.PaymentsComponent),
+    data: { title: 'Payments' },
+  },
+  {
+    path: 'admin',
+    canActivate: [AuthGuard],
     children: [
       {
-        path: 'profile',
-        loadChildren: loadFeature('profile'),
-        data: { role: 'USER' },
-      },
-      {
-        path: 'tickets',
-        loadChildren: loadFeature('tickets'),
-        data: { role: 'USER' },
-      },
-      {
-        path: 'payments',
-        loadChildren: loadFeature('payments'),
-        data: { role: 'USER' },
-      },
-      {
-        path: 'admin',
-        loadChildren: loadFeature('admin'),
-        data: { role: 'ADMIN' },
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
+        data: { title: 'Admin - Coming Soon' },
       },
     ],
+    data: { role: 'ADMIN' },
   },
   {
     path: 'unauthorized',

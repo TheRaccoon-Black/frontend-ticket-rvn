@@ -6,20 +6,18 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   selector: 'app-pagination',
   template: `
-    <nav *ngIf="meta.totalPages > 1" class="d-flex justify-content-center">
-      <ul class="pagination">
-        <li class="page-item" [class.disabled]="meta.page <= 1">
-          <a class="page-link" (click)="prev()">Previous</a>
-        </li>
-        @for (p of pages; track p) {
-          <li class="page-item" [class.active]="p === meta.page">
-            <a class="page-link" (click)="go(p)">{{ p }}</a>
-          </li>
-        }
-        <li class="page-item" [class.disabled]="meta.page >= meta.totalPages">
-          <a class="page-link" (click)="next()">Next</a>
-        </li>
-      </ul>
+    <nav *ngIf="meta.totalPages > 1" class="flex items-center justify-center gap-1 mt-8">
+      <button (click)="prev()" [disabled]="meta.page <= 1"
+              class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+        ‹ Prev
+      </button>
+      @for (p of pages; track p) {
+        <button (click)="go(p)" [class]="p === meta.page ? 'px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg font-medium' : 'px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors'">{{ p }}</button>
+      }
+      <button (click)="next()" [disabled]="meta.page >= meta.totalPages"
+              class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+        Next ›
+      </button>
     </nav>
   `,
 })

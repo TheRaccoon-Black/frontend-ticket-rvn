@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -10,76 +10,151 @@ import { environment } from '../../../environments/environment';
   imports: [CommonModule, FormsModule, RouterLink],
   selector: 'app-login',
   template: `
-    <div class="container d-flex justify-content-center align-items-center py-5">
-      <div class="card shadow-sm" style="max-width: 420px;">
-        <div class="card-body p-4">
-          <h2 class="text-center mb-4">Sign In</h2>
-          @if (error; as e) {
-            <div class="alert alert-danger" role="alert">{{ e }}</div>
-          }
-          <form (ngSubmit)="onSubmit()" #f="ngForm">
-            <div class="mb-3">
-              <label for="email" class="form-label">Email</label>
-              <input
-                id="email"
-                type="email"
-                class="form-control"
-                name="email"
-                [(ngModel)]="email"
-                email
-                required
-              >
-            </div>
-            <div class="mb-3">
-              <label for="password" class="form-label">Password</label>
-              <input
-                id="password"
-                type="password"
-                class="form-control"
-                name="password"
-                [(ngModel)]="password"
-                required
-              >
-            </div>
-            <button type="submit" class="btn btn-primary w-100" [disabled]="loading || !f.valid">
-              @if (loading) { Signing in... } @else { Sign in }
-            </button>
-          </form>
-          <p class="text-center mt-3 mb-0">
-            Don't have an account?
-            <a routerLink="/register" class="text-decoration-none">Register</a>
-          </p>
+    <div class="auth-page">
+
+      <nav class="auth-nav">
+        <a routerLink="/" class="auth-nav-brand">
+          <span class="auth-nav-mark">R</span>
+          RVN<span class="auth-nav-thin">·TICKET</span>
+        </a>
+        <a routerLink="/" class="auth-nav-back">← Back to Home</a>
+      </nav>
+
+      <div class="auth-split">
+
+        <!-- Left: Brand panel -->
+        <div class="auth-panel">
+          <div class="auth-panel-inner">
+            <p class="auth-panel-eyebrow">Welcome back</p>
+            <h2 class="auth-panel-title">
+              Manage your events,<br>
+              one dashboard away.
+            </h2>
+            <p class="auth-panel-text">
+              Track ticket sales, manage event classes, and process
+              payments — all in one place.
+            </p>
+          </div>
         </div>
+
+        <!-- Right: Form -->
+        <div class="auth-form-wrap">
+          <div class="auth-form">
+            <h3 class="auth-form-title">Sign In</h3>
+            <p class="auth-form-sub">Access your ticketing dashboard.</p>
+
+            @if (error(); as e) {
+              <div class="auth-error" role="alert">{{ e }}</div>
+            }
+
+            <form (ngSubmit)="onSubmit()" #f="ngForm" class="auth-fields">
+              <div class="auth-field">
+                <label for="email">Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  name="email"
+                  [(ngModel)]="email"
+                  placeholder="you@example.com"
+                  email
+                  required
+                >
+              </div>
+
+              <div class="auth-field">
+                <label for="password">Password</label>
+                <div class="auth-input-wrap">
+                  <input
+                    id="password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    name="password"
+                    [(ngModel)]="password"
+                    placeholder="••••••••"
+                    required
+                  >
+                  <button
+                    type="button"
+                    class="auth-eye"
+                    (click)="showPassword = !showPassword"
+                    [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                  >
+                    <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="auth-submit"
+                [disabled]="loading() || !f.valid"
+              >
+                @if (loading()) {
+                  <span class="auth-spinner"></span> Signing in...
+                } @else {
+                  Sign in →
+                }
+              </button>
+            </form>
+
+            <div class="auth-divider"><span>or</span></div>
+
+            <p class="auth-alt">
+              Don't have an account?
+              <a routerLink="/register" class="auth-link">Register</a>
+            </p>
+          </div>
+        </div>
+
       </div>
     </div>
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--ink);
+    }
   `,
 })
 export class LoginComponent implements OnInit {
   email = '';
   password = '';
-  loading = false;
-  error: string | null = null;
+  showPassword = false;
+  loading = signal(false);
+  error = signal<string | null>(null);
 
   private authService = inject(AuthService);
   private router = inject(Router);
 
   ngOnInit(): void {
-    this.error = this.router.url.includes('error=') ? new URLSearchParams(this.router.url.split('?')[1]).get('error') : null;
+    const params = new URLSearchParams(this.router.url.split('?')[1] || '');
+    const err = params.get('error');
+    if (err) this.error.set(decodeURIComponent(err));
   }
 
   onSubmit(): void {
     if (!this.email || !this.password) return;
-    this.loading = true;
-    this.error = null;
+    this.loading.set(true);
+    this.error.set(null);
     this.authService.login(this.email, this.password).subscribe({
       next: () => {
-        this.loading = false;
-        const redirect = new URLSearchParams(this.router.url.split('?')[1] || '').get('redirect');
+        this.loading.set(false);
+        const params = new URLSearchParams(this.router.url.split('?')[1] || '');
+        const redirect = params.get('redirect');
         this.router.navigateByUrl(redirect || '/profile');
       },
       error: (err) => {
-        this.loading = false;
-        this.error = err.error?.error?.message || 'Login failed. Please try again.';
+        this.loading.set(false);
+        this.error.set(err.error?.error?.message || 'Login failed. Please try again.');
       },
     });
   }
