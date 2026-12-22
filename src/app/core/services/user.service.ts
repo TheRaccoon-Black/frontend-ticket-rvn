@@ -19,11 +19,29 @@ function toParams(filters: Record<string, any>): string {
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-  private readonly apiBase = `${environment.apiBaseUrl}/users`;
+  readonly apiBase = `${environment.apiBaseUrl}/users`;
 
   constructor(private http: HttpClient) {}
 
-  list(filters: { role?: string; status?: string; page?: number; perPage?: number } = {}): Observable<any> {
+  createWithFile(file: File, data: Record<string, any>): Observable<any> {
+    const fd = new FormData();
+    Object.entries(data).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) fd.append(k, String(v));
+    });
+    fd.append('avatar', file);
+    return this.http.post<any>(this.apiBase, fd);
+  }
+
+  updateWithFile(id: number, file: File, data: Record<string, any>): Observable<any> {
+    const fd = new FormData();
+    Object.entries(data).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) fd.append(k, String(v));
+    });
+    fd.append('avatar', file);
+    return this.http.patch<any>(`${this.apiBase}/${id}`, fd);
+  }
+
+  list(filters: { role?: string; status?: string; search?: string; page?: number; perPage?: number } = {}): Observable<any> {
     return this.http.get<any>(`${this.apiBase}?${toParams(filters)}`);
   }
 

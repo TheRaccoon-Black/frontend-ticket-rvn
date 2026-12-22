@@ -15,6 +15,7 @@ export interface Company {
   phone: string | null;
   email: string | null;
   website: string | null;
+  socialLinks: Record<string, string> | null;
   mission: string | null;
   vision: string | null;
   services?: Service[];
@@ -48,6 +49,16 @@ export class CompanyService {
     return this.http.get<any>(`${this.apiBase}/services`).pipe(
       map((res) => res.data?.services || []),
       catchError(() => of([] as Service[]))
+    );
+  }
+
+  adminUpdate(formData: FormData): Observable<Company> {
+    return this.http.patch<any>(`${this.apiBase}/company/admin`, formData).pipe(
+      map((res) => res.data?.company as Company),
+      catchError((err) => {
+        console.error('[CompanyService] adminUpdate error:', err);
+        throw err;
+      })
     );
   }
 }

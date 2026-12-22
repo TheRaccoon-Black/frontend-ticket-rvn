@@ -41,4 +41,8 @@ export class TicketService {
   adminVerify(code: string): Observable<any> {
     return this.http.post<any>(`${this.apiBase}/verify`, { code });
   }
+
+  adminUncheck(id: number): Observable<any> {
+    return this.http.patch<any>(`${this.apiBase}/admin/${id}/uncheck`, {});
+  }
 }

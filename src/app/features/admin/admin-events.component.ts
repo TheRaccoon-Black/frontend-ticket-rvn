@@ -55,12 +55,17 @@ interface ClassForm {
           <a routerLink="/admin/tickets" routerLinkActive="active"><span class="nav-icon">▤</span> Tickets</a>
           <a routerLink="/admin/users" routerLinkActive="active"><span class="nav-icon">◉</span> Users</a>
           <a routerLink="/admin/payments" routerLinkActive="active"><span class="nav-icon">▢</span> Payments</a>
+          <a routerLink="/admin/content" routerLinkActive="active"><span class="nav-icon">✎</span> Content</a>
           <a routerLink="/admin/settings" routerLinkActive="active"><span class="nav-icon">⚙</span> Settings</a>
         </nav>
         <div class="admin-sidebar-footer">
           @if (user; as u) {
             <div class="admin-sidebar-user">
-              <div class="admin-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
+              @if (u.avatar) {
+                <img class="admin-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
+              } @else {
+                <div class="admin-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
+              }
               <div>
                 <div class="admin-sidebar-name">{{ u.name }}</div>
                 <div class="admin-sidebar-role">{{ u.role }}</div>
@@ -773,5 +778,9 @@ export class AdminEventsComponent implements OnInit {
     if (!path) return '';
     if (path.startsWith('http') || path.startsWith('data:')) return path;
     return environment.uploadBaseUrl + path;
+  }
+
+  resolveUrl(path: string | null): string {
+    return this.resolveImageUrl(path);
   }
 }

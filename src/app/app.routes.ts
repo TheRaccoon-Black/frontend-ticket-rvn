@@ -58,8 +58,8 @@ export const routes: Routes = [
       },
       {
         path: 'tickets',
-        loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
-        data: { title: 'Admin - Tickets (Coming Soon)' },
+        loadComponent: () => import('./features/admin/admin-tickets.component').then(m => m.AdminTicketsComponent),
+        data: { title: 'Admin - Tickets' },
       },
       {
         path: 'events',
@@ -68,18 +68,23 @@ export const routes: Routes = [
       },
       {
         path: 'users',
-        loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
-        data: { title: 'Admin - Users (Coming Soon)' },
+        loadComponent: () => import('./features/admin/admin-users.component').then(m => m.AdminUsersComponent),
+        data: { title: 'Admin - Users' },
       },
       {
         path: 'payments',
-        loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
-        data: { title: 'Admin - Payments (Coming Soon)' },
+        loadComponent: () => import('./features/admin/admin-payments.component').then(m => m.AdminPaymentsComponent),
+        data: { title: 'Admin - Payments' },
+      },
+      {
+        path: 'content',
+        loadComponent: () => import('./features/admin/admin-content.component').then(m => m.AdminContentComponent),
+        data: { title: 'Admin - Content' },
       },
       {
         path: 'settings',
-        loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
-        data: { title: 'Admin - Settings (Coming Soon)' },
+        loadComponent: () => import('./features/admin/admin-settings.component').then(m => m.AdminSettingsComponent),
+        data: { title: 'Admin - Settings' },
       },
     ],
     data: { role: 'ADMIN' },

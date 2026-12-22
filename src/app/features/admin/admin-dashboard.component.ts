@@ -8,6 +8,7 @@ import { TicketService } from '../../core/services/ticket.service';
 import { PaymentService } from '../../core/services/payment.service';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 import { User } from '../../core/models/user.model';
+import { environment } from '../../../environments/environment';
 
 interface StatItem {
   label: string;
@@ -74,6 +75,9 @@ interface UserRow {
           <a routerLink="/admin/payments" routerLinkActive="active">
             <span class="nav-icon">▢</span> Payments
           </a>
+          <a routerLink="/admin/content" routerLinkActive="active">
+            <span class="nav-icon">✎</span> Content
+          </a>
           <a routerLink="/admin/settings" routerLinkActive="active">
             <span class="nav-icon">⚙</span> Settings
           </a>
@@ -82,7 +86,11 @@ interface UserRow {
         <div class="admin-sidebar-footer">
           @if (user; as u) {
             <div class="admin-sidebar-user">
-              <div class="admin-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
+              @if (u.avatar) {
+                <img class="admin-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
+              } @else {
+                <div class="admin-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
+              }
               <div>
                 <div class="admin-sidebar-name">{{ u.name }}</div>
                 <div class="admin-sidebar-role">{{ u.role }}</div>
@@ -446,6 +454,12 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: (err: any) => console.error('[Admin] pending payments:', err),
     });
+  }
+
+  resolveUrl(path: string | null): string {
+    if (!path) return '';
+    if (path.startsWith('http') || path.startsWith('data:')) return path;
+    return environment.uploadBaseUrl + path;
   }
 
   private buildEventStatusBreakdown(events: any[]): void {
