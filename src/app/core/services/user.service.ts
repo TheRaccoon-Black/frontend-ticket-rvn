@@ -5,6 +5,18 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { User, UserCreate, UserUpdate } from '../models/user.model';
 
+function toParams(filters: Record<string, any>): string {
+  const p: Record<string, string> = {};
+  Object.entries(filters).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') p[k] = String(v);
+  });
+  if (p['perPage']) {
+    p['per_page'] = String(Math.min(Number(p['perPage']), 100));
+    delete p['perPage'];
+  }
+  return new URLSearchParams(p).toString();
+}
+
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private readonly apiBase = `${environment.apiBaseUrl}/users`;
@@ -12,31 +24,27 @@ export class UserService {
   constructor(private http: HttpClient) {}
 
   list(filters: { role?: string; status?: string; page?: number; perPage?: number } = {}): Observable<any> {
-    const params = new URLSearchParams();
-    Object.entries(filters).forEach(([k, v]) => {
-      if (v !== undefined && v !== null && v !== '') params.set(k, String(v));
-    });
-    return this.http.get<any>(`${this.apiBase}/admin?${params.toString()}`);
+    return this.http.get<any>(`${this.apiBase}?${toParams(filters)}`);
   }
 
   getById(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiBase}/admin/${id}`);
+    return this.http.get<any>(`${this.apiBase}/${id}`);
   }
 
   create(data: UserCreate & { role: string }): Observable<User> {
-    return this.http.post<User>(`${this.apiBase}/admin`, data);
+    return this.http.post<User>(`${this.apiBase}`, data);
   }
 
   update(id: number, data: Partial<UserUpdate> & { role?: string; status?: string }): Observable<User> {
-    return this.http.patch<User>(`${this.apiBase}/admin/${id}`, data);
+    return this.http.patch<User>(`${this.apiBase}/${id}`, data);
   }
 
   deactivate(id: number): Observable<User> {
-    return this.http.patch<User>(`${this.apiBase}/admin/${id}`, { status: 'DEACTIVATED' });
+    return this.http.patch<User>(`${this.apiBase}/${id}`, { status: 'DEACTIVATED' });
   }
 
   delete(id: number): Observable<any> {
-    return this.http.delete(`${this.apiBase}/admin/${id}`);
+    return this.http.delete(`${this.apiBase}/${id}`);
   }
 
   me(): Observable<User> {

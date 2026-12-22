@@ -63,8 +63,8 @@ export const routes: Routes = [
       },
       {
         path: 'events',
-        loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
-        data: { title: 'Admin - Events (Coming Soon)' },
+        loadComponent: () => import('./features/admin/admin-events.component').then(m => m.AdminEventsComponent),
+        data: { title: 'Admin - Events' },
       },
       {
         path: 'users',

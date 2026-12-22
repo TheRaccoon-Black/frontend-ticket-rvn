@@ -4,6 +4,18 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Payment } from '../models/ticket.model';
 
+function toParams(filters: Record<string, any>): string {
+  const p: Record<string, string> = {};
+  Object.entries(filters).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') p[k] = String(v);
+  });
+  if (p['perPage']) {
+    p['per_page'] = String(Math.min(Number(p['perPage']), 100));
+    delete p['perPage'];
+  }
+  return new URLSearchParams(p).toString();
+}
+
 @Injectable({ providedIn: 'root' })
 export class PaymentService {
   private readonly apiBase = `${environment.apiBaseUrl}/payments`;
@@ -11,11 +23,7 @@ export class PaymentService {
   constructor(private http: HttpClient) {}
 
   listMine(filters: { status?: string; page?: number; perPage?: number } = {}): Observable<any> {
-    const params = new URLSearchParams();
-    Object.entries(filters).forEach(([k, v]) => {
-      if (v !== undefined && v !== null) params.set(k, String(v));
-    });
-    return this.http.get<any>(`${this.apiBase}/?${params.toString()}`);
+    return this.http.get<any>(`${this.apiBase}/?${toParams(filters)}`);
   }
 
   getMine(id: number): Observable<Payment> {
@@ -26,13 +34,8 @@ export class PaymentService {
     return this.http.post<any>(`${this.apiBase}/${id}/refresh`, {});
   }
 
-  // Admin
   adminList(filters: { status?: string; userId?: number; orderRef?: string; page?: number; perPage?: number } = {}): Observable<any> {
-    const params = new URLSearchParams();
-    Object.entries(filters).forEach(([k, v]) => {
-      if (v !== undefined && v !== null) params.set(k, String(v));
-    });
-    return this.http.get<any>(`${this.apiBase}/admin?${params.toString()}`);
+    return this.http.get<any>(`${this.apiBase}/admin?${toParams(filters)}`);
   }
 
   adminUpdate(id: number, status: 'PAID' | 'EXPIRED'): Observable<Payment> {
