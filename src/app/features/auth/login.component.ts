@@ -146,11 +146,15 @@ export class LoginComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     this.authService.login(this.email, this.password).subscribe({
-      next: () => {
+      next: (res: any) => {
         this.loading.set(false);
+        const user = res?.data?.user ?? res?.user;
+        const role = user?.role;
+        const isAdmin = role === 'ADMIN' || role === 'STAFF';
+        const defaultRedirect = isAdmin ? '/admin' : '/profile';
         const params = new URLSearchParams(this.router.url.split('?')[1] || '');
-        const redirect = params.get('redirect');
-        this.router.navigateByUrl(redirect || '/profile');
+        const redirect = params.get('redirect') || defaultRedirect;
+        this.router.navigateByUrl(redirect);
       },
       error: (err) => {
         this.loading.set(false);

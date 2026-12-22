@@ -22,7 +22,17 @@ export class AuthGuard implements CanActivate, CanActivateChild {
       return false;
     }
 
-    const requiredRole = route.data['role'] as string | undefined;
+    // Walk up the route tree to collect data (children inherit from parent)
+    let requiredRole: string | undefined;
+    let current: ActivatedRouteSnapshot | null = route;
+    while (current) {
+      if (current.data['role']) {
+        requiredRole = current.data['role'] as string;
+        break;
+      }
+      current = current.firstChild ? current.firstChild : (current as any)._parent ?? null;
+    }
+
     if (requiredRole) {
       const user = this.authService.getCurrentUser();
       const userLevel = user ? ROLE_HIERARCHY[user.role] ?? 0 : 0;

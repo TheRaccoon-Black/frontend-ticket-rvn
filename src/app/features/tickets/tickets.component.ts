@@ -12,48 +12,49 @@ import { Ticket, Payment } from '../../core/models/ticket.model';
   imports: [CommonModule, RouterLink, StatusBadgeComponent, PaginationComponent],
   selector: 'app-tickets',
   template: `
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="flex items-center justify-between mb-6">
-        <h3 class="text-xl font-bold text-gray-900">My Tickets</h3>
-        <a routerLink="/events" class="text-sm border border-blue-600 text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors">+ Buy Tickets</a>
+    <div class="app-page">
+
+      <div class="app-page-header">
+        <div>
+          <h1 class="app-page-title">My Tickets</h1>
+          <p class="app-page-sub">Your purchased tickets and purchase history</p>
+        </div>
+        <a routerLink="/events" class="app-btn app-btn--primary">+ Buy Tickets</a>
       </div>
 
       @if (loading) {
-        <div class="flex justify-center py-20">
-          <div class="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-        </div>
+        <div class="app-spinner"></div>
       } @else if (tickets.length === 0) {
-        <div class="p-4 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-sm">No tickets yet.</div>
+        <div class="app-empty">No tickets yet. Buy one from an event page.</div>
       } @else {
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="app-grid-3">
           @for (ticket of tickets; track ticket.id) {
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex flex-col">
-              <div class="flex items-start justify-between mb-2">
-                <h5 class="font-semibold text-gray-900">{{ ticket.eventClass?.name || 'Ticket' }}</h5>
+            <div class="ticket-card">
+              <div class="ticket-card-head">
+                <div>
+                  <h5 class="ticket-card-title">{{ ticket.eventClass?.name || 'Ticket' }}</h5>
+                </div>
                 <app-status-badge [status]="ticket.status"></app-status-badge>
               </div>
+
               @if (ticket.eventClass?.event) {
-                <p class="text-sm text-gray-500 mb-2">
+                <p class="ticket-card-meta">
                   {{ ticket.eventClass.event.title }} · {{ ticket.eventClass.event.eventDate | date: 'mediumDate' }}
                 </p>
               }
-              <p class="text-sm text-gray-700 mb-4">
-                <span class="font-medium">Code:</span> <code class="bg-gray-100 px-1.5 py-0.5 rounded text-xs">{{ ticket.code }}</code>
+
+              <div class="ticket-card-info">
+                <span>Code: </span><code>{{ ticket.code }}</code>
                 <br>
-                <span class="font-medium">Price:</span> Rp {{ ticket.total | number }}
-              </p>
-              <div class="mt-auto space-y-2">
+                <span>Price: </span><strong>Rp {{ ticket.total | number }}</strong>
+              </div>
+
+              <div class="ticket-card-actions">
                 @if (ticket.status === 'PENDING' && payment) {
-                  <button class="w-full py-2 px-3 bg-amber-500 text-white text-sm font-medium rounded-lg hover:bg-amber-600 transition-colors" (click)="payNow()">
-                    Pay Now
-                  </button>
-                  <button class="w-full py-2 px-3 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors" (click)="refreshPayment()">
-                    Refresh Status
-                  </button>
+                  <button class="app-btn app-btn--amber" style="width:100%" (click)="payNow()">Pay Now</button>
+                  <button class="app-btn app-btn--ghost" style="width:100%" (click)="refreshPayment()">Refresh Status</button>
                 } @else if (ticket.status === 'ACTIVE') {
-                  <button class="w-full py-2 px-3 border border-blue-600 text-blue-600 text-sm font-medium rounded-lg hover:bg-blue-50 transition-colors" (click)="downloadTicket()">
-                    Download Ticket
-                  </button>
+                  <button class="app-btn app-btn--ghost" style="width:100%" (click)="downloadTicket()">Download Ticket</button>
                 }
               </div>
             </div>
@@ -85,7 +86,7 @@ export class TicketsComponent implements OnInit {
 
   private loadTickets(): void {
     this.loading = true;
-    this.ticketService.listMine({ page: this.page, perPage: 10 }).subscribe({
+    this.ticketService.listMine({ page: this.page, perPage: 9 }).subscribe({
       next: (res) => {
         this.tickets = res.data?.tickets || [];
         this.meta = res.meta || this.meta;
@@ -96,9 +97,7 @@ export class TicketsComponent implements OnInit {
   }
 
   payNow(): void {
-    if (this.payment?.snapUrl) {
-      window.open(this.payment.snapUrl, '_blank');
-    }
+    if (this.payment?.snapUrl) window.open(this.payment.snapUrl, '_blank');
   }
 
   refreshPayment(): void {

@@ -1,54 +1,80 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { UserService } from '../../core/services/user.service';
 import { User } from '../../core/models/user.model';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, StatusBadgeComponent],
+  imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent],
   selector: 'app-profile',
   template: `
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-1">
-          <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 text-center">
+    <div class="app-page">
+
+      <!-- Top nav bar -->
+      <div class="app-page-header" style="margin-bottom:2rem">
+        <a routerLink="/" class="event-back" style="margin-bottom:0">← Back to Home</a>
+      </div>
+
+      <div class="app-grid-2" style="align-items:start">
+
+        <!-- Profile card -->
+        <div class="profile-card">
+          @if (user) {
+            @if (user.avatar) {
+              <img [src]="user.avatar" [alt]="user.name" class="profile-avatar">
+            } @else {
+              <div class="profile-avatar profile-avatar--initials">{{ user.name?.[0] | uppercase }}</div>
+            }
+            <h3 class="profile-name">{{ user.name }}</h3>
+            <p class="profile-email">{{ user.email }}</p>
+            <app-status-badge [status]="user.status"></app-status-badge>
+            <p class="profile-meta">Role: <strong>{{ user.role }}</strong></p>
+          }
+        </div>
+
+        <!-- Edit form -->
+        <div class="app-card">
+          <div class="app-card-header">
+            <h3 class="app-card-title">Edit Profile</h3>
+          </div>
+          <div class="app-card-body">
             @if (user) {
-              @if (user.avatar) {
-                <img [src]="user.avatar" [alt]="user.name" class="w-20 h-20 rounded-full object-cover mx-auto mb-4">
-              } @else {
-                <div class="w-20 h-20 rounded-full bg-blue-600 text-white flex items-center justify-center mx-auto mb-4 text-3xl font-bold">{{ user.name?.[0] | uppercase }}</div>
-              }
-              <h5 class="font-semibold text-gray-900 mb-1">{{ user.name }}</h5>
-              <p class="text-sm text-gray-500 mb-3">{{ user.email }}</p>
-              <div class="mb-3"><app-status-badge [status]="user.status"></app-status-badge></div>
-              <p class="text-sm text-gray-500 mt-4">Role: <strong class="text-gray-700">{{ user.role }}</strong></p>
+              <form (ngSubmit)="saveProfile()" #f="ngForm" style="max-width:20rem">
+                <div class="app-field">
+                  <label for="name">Full Name</label>
+                  <input
+                    id="name"
+                    type="text"
+                    name="name"
+                    [(ngModel)]="editForm.name"
+                    placeholder="Your name"
+                    required>
+                </div>
+                <div class="app-field">
+                  <label for="avatar">Avatar URL</label>
+                  <input
+                    id="avatar"
+                    type="text"
+                    name="avatar"
+                    [(ngModel)]="editForm.avatar"
+                    placeholder="https://...">
+                </div>
+                <button
+                  type="submit"
+                  class="app-btn app-btn--primary"
+                  [disabled]="!f.valid"
+                  style="width:100%"
+                >
+                  Save Changes
+                </button>
+              </form>
             }
           </div>
         </div>
-        <div class="lg:col-span-2">
-          <div class="bg-white rounded-xl shadow-sm border border-gray-100">
-            <div class="px-6 py-4 border-b border-gray-100">
-              <h5 class="font-semibold text-gray-900">Edit Profile</h5>
-            </div>
-            <div class="p-6">
-              @if (user) {
-                <form (ngSubmit)="saveProfile()" #f="ngForm" class="space-y-4 max-w-md">
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" name="name" [(ngModel)]="editForm.name" required>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Avatar URL</label>
-                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" name="avatar" [(ngModel)]="editForm.avatar">
-                  </div>
-                  <button type="submit" class="px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors" [disabled]="!f.valid">Save Changes</button>
-                </form>
-              }
-            </div>
-          </div>
-        </div>
+
       </div>
     </div>
   `,
@@ -75,9 +101,7 @@ export class ProfileComponent implements OnInit {
       update.avatar = this.editForm.avatar;
     }
     this.userService.updateMe(update as any).subscribe({
-      next: (u) => {
-        this.user = u;
-      },
+      next: (u) => { this.user = u; },
     });
   }
 }

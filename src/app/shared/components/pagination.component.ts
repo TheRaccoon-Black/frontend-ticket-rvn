@@ -6,16 +6,14 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   selector: 'app-pagination',
   template: `
-    <nav *ngIf="meta.totalPages > 1" class="flex items-center justify-center gap-1 mt-8">
-      <button (click)="prev()" [disabled]="meta.page <= 1"
-              class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+    <nav *ngIf="meta.totalPages > 1" class="app-pagination">
+      <button (click)="prev()" [disabled]="meta.page <= 1" class="app-pagination-btn" [class.app-pagination-btn--active]="false">
         ‹ Prev
       </button>
       @for (p of pages; track p) {
-        <button (click)="go(p)" [class]="p === meta.page ? 'px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg font-medium' : 'px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors'">{{ p }}</button>
+        <button (click)="go(p)" [class]="'app-pagination-btn' + (p === meta.page ? ' app-pagination-btn--active' : '')">{{ p }}</button>
       }
-      <button (click)="next()" [disabled]="meta.page >= meta.totalPages"
-              class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+      <button (click)="next()" [disabled]="meta.page >= meta.totalPages" class="app-pagination-btn">
         Next ›
       </button>
     </nav>

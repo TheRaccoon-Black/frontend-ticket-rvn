@@ -39,8 +39,10 @@ export class AuthService {
 
   login(email: string, password: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiBase}/login`, { email, password }).pipe(
-      tap((res) => {
-        this.setSession(res.user, res.token);
+      tap((res: any) => {
+        const user = res?.data?.user ?? res?.user;
+        const token = res?.data?.token ?? res?.token;
+        if (user && token) this.setSession(user, token);
       }),
       catchError((err) => {
         if (err.error?.error?.message) {

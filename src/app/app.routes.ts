@@ -53,8 +53,33 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
+        loadComponent: () => import('./features/admin/admin-dashboard.component').then(m => m.AdminDashboardComponent),
+        data: { title: 'Admin Dashboard' },
+      },
+      {
+        path: 'tickets',
         loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
-        data: { title: 'Admin - Coming Soon' },
+        data: { title: 'Admin - Tickets (Coming Soon)' },
+      },
+      {
+        path: 'events',
+        loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
+        data: { title: 'Admin - Events (Coming Soon)' },
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
+        data: { title: 'Admin - Users (Coming Soon)' },
+      },
+      {
+        path: 'payments',
+        loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
+        data: { title: 'Admin - Payments (Coming Soon)' },
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./shared/components/not-found.component').then(m => m.NotFoundComponent),
+        data: { title: 'Admin - Settings (Coming Soon)' },
       },
     ],
     data: { role: 'ADMIN' },

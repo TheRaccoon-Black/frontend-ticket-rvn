@@ -10,42 +10,46 @@ import { Payment } from '../../core/models/ticket.model';
   imports: [CommonModule, StatusBadgeComponent, PaginationComponent],
   selector: 'app-payments',
   template: `
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <h3 class="text-xl font-bold text-gray-900 mb-6">Payment History</h3>
+    <div class="app-page">
+
+      <div class="app-page-header">
+        <div>
+          <h1 class="app-page-title">Payment History</h1>
+          <p class="app-page-sub">All your payment transactions</p>
+        </div>
+      </div>
 
       @if (loading) {
-        <div class="flex justify-center py-20">
-          <div class="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-        </div>
+        <div class="app-spinner"></div>
       } @else if (payments.length === 0) {
-        <div class="p-4 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-sm">No payments yet.</div>
+        <div class="app-empty">No payments yet.</div>
       } @else {
-        <div class="overflow-x-auto bg-white rounded-xl shadow-sm border border-gray-100">
-          <table class="w-full text-sm">
+        <div class="app-table-wrap">
+          <table class="app-table">
             <thead>
-              <tr class="border-b border-gray-200 bg-gray-50 text-left text-gray-500 text-xs uppercase tracking-wide">
-                <th class="px-4 py-3">Order Ref</th>
-                <th class="px-4 py-3 text-right">Amount</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3 text-right">Created</th>
-                <th class="px-4 py-3 text-right">Paid At</th>
-                <th class="px-4 py-3 text-right">Actions</th>
+              <tr>
+                <th>Order Ref</th>
+                <th class="text-right">Amount</th>
+                <th>Status</th>
+                <th class="text-right">Created</th>
+                <th class="text-right">Paid</th>
+                <th class="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
+            <tbody>
               @for (p of payments; track p.id) {
-                <tr class="hover:bg-gray-50 transition-colors">
-                  <td class="px-4 py-3 font-mono text-xs text-gray-600">{{ p.orderRef | slice:0:12 }}...</td>
-                  <td class="px-4 py-3 text-right font-medium text-gray-900">Rp {{ p.amount | number }}</td>
-                  <td class="px-4 py-3"><app-status-badge [status]="p.status"></app-status-badge></td>
-                  <td class="px-4 py-3 text-right text-gray-500">{{ p.createdAt | date: 'short' }}</td>
-                  <td class="px-4 py-3 text-right text-gray-500">{{ p.paidAt ? (p.paidAt | date: 'short') : '—' }}</td>
-                  <td class="px-4 py-3 text-right">
+                <tr>
+                  <td class="mono">{{ p.orderRef | slice:0:12 }}…</td>
+                  <td class="text-right bold">Rp {{ p.amount | number }}</td>
+                  <td><app-status-badge [status]="p.status"></app-status-badge></td>
+                  <td class="text-right muted">{{ p.createdAt | date: 'short' }}</td>
+                  <td class="text-right muted">{{ p.paidAt ? (p.paidAt | date: 'short') : '—' }}</td>
+                  <td class="text-right">
                     @if (p.status === 'PENDING' && p.snapUrl) {
-                      <a [href]="p.snapUrl" target="_blank" class="inline-block mr-2 px-3 py-1.5 bg-amber-500 text-white text-xs font-medium rounded-lg hover:bg-amber-600 transition-colors">Pay</a>
+                      <a [href]="p.snapUrl" target="_blank" class="app-btn app-btn--amber" style="padding:0.375rem 0.75rem;font-size:0.75rem">Pay</a>
                     }
                     @if (p.status === 'PENDING') {
-                      <button class="inline-block px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-50 transition-colors" (click)="refresh(p)">Refresh</button>
+                      <button class="app-btn app-btn--ghost" style="padding:0.375rem 0.75rem;font-size:0.75rem;margin-left:0.375rem" (click)="refresh(p)">Refresh</button>
                     }
                   </td>
                 </tr>
