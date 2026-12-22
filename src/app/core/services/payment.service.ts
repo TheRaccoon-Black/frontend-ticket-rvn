@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Payment } from '../models/ticket.model';
+import { Payment } from '../models/payment.model';
 
 function toParams(filters: Record<string, any>): string {
   const p: Record<string, string> = {};

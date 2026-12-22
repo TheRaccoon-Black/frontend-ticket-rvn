@@ -1,7 +1,3 @@
-import { Event } from './event.model';
-
-export type PaymentMethod = 'VA' | 'CARD' | 'E-WALLET' | 'CASH';
-
 export type PaymentStatus =
   | 'PENDING'
   | 'PAID'
@@ -9,33 +5,50 @@ export type PaymentStatus =
   | 'EXPIRED'
   | 'CANCELLED';
 
-export interface Payment {
+export interface TicketRef {
   id: number;
-  invoiceNumber: string;
-  orderId: string;
-  amount: number;
-  currency: string;
-  status: PaymentStatus;
-  method: PaymentMethod;
-  event: Event | null;
-  eventClass: EventClassRef | null;
-  user: UserRef | null;
-  paidAt: string | null;
-  expiresAt: string | null;
+  code: string;
+  status: string;
+  unitPrice: number;
+  total: number;
   createdAt: string;
-  updatedAt: string;
-}
-
-export interface EventClassRef {
-  id: number;
-  name: string;
-  price: number;
+  eventClass: {
+    id: number;
+    name: string;
+    price: number;
+    capacity: number;
+    soldCount: number;
+    event?: {
+      id: number;
+      title: string;
+      slug: string;
+      status: string;
+      eventDate: string;
+      venue: string;
+    } | null;
+  };
 }
 
 export interface UserRef {
   id: number;
-  email: string;
   name: string;
+  email: string;
+  avatar?: string | null;
+}
+
+export interface Payment {
+  id: number;
+  orderRef: string;
+  amount: number;
+  status: PaymentStatus;
+  snapUrl: string | null;
+  paidAt: string | null;
+  expiredAt: string | null;
+  ticketIds: number[];
+  createdAt: string;
+  updatedAt: string;
+  user: UserRef | null;
+  tickets: TicketRef[];
 }
 
 export const PaymentStatusColor: Record<PaymentStatus, string> = {
