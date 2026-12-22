@@ -177,12 +177,16 @@ export class PaymentsComponent implements OnInit {
     const filters: any = { page: p, perPage: 10 };
     if (this.activeFilter) filters.status = this.activeFilter;
     this.paymentService.listMine(filters).subscribe({
-      next: (res) => {
-        this.payments = res.data?.payments || [];
-        this.meta = res.meta || this.meta;
+      next: (res: any) => {
+        this.payments = res?.data?.payments || [];
+        this.meta = res?.meta || this.meta;
         this.loading = false;
+        this.cdr.detectChanges();
       },
-      error: () => (this.loading = false),
+      error: () => {
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
     });
   }
 
