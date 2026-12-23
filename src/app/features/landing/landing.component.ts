@@ -7,8 +7,10 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { HeaderComponent } from '../../shared/components/header.component';
+import { FooterComponent } from '../../shared/components/footer.component';
 import { EventService } from '../../core/services/event.service';
 import { CompanyService, Company, Service } from '../../core/services/company.service';
 import { TestimonialService, Testimonial } from '../../core/services/testimonial.service';
@@ -31,24 +33,14 @@ interface CalendarWeek {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, HeaderComponent, FooterComponent],
   selector: 'app-landing',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="landing-page">
 
       <!-- NAV -->
-      <nav class="nav">
-        <a routerLink="/" class="nav-brand">
-          <span class="nav-brand-mark">R</span>
-          RVN<span class="nav-brand-thin">·TICKET</span>
-        </a>
-        <div class="nav-links">
-          <a routerLink="/events" class="nav-link">Events</a>
-          <a routerLink="/login" class="nav-link">Sign In</a>
-          <a routerLink="/register" class="nav-link nav-cta">Register</a>
-        </div>
-      </nav>
+      <app-header></app-header>
 
       <!-- HERO -->
       <section class="hero">
@@ -222,37 +214,9 @@ interface CalendarWeek {
       }
 
       <!-- FOOTER -->
-      <section class="footer">
-        <div class="footer-inner">
-          <div class="footer-brand">
-            <span class="nav-brand-mark">R</span>
-            <p>
-              @if (company()?.tagline) { {{ company()?.tagline }} } @else { Event Organizer &amp; Digital Ticketing }
-            </p>
-          </div>
-          <div class="footer-col">
-            <h4>Contact</h4>
-            @if (company()?.email) { <p>{{ company()?.email }}</p> }
-            @if (company()?.phone) { <p>{{ company()?.phone }}</p> }
-            @if (company()?.address) { <p>{{ company()?.address }}</p> }
-          </div>
-          <div class="footer-col">
-            <h4>Navigate</h4>
-            <a routerLink="/">Home</a>
-            <a routerLink="/events">Events</a>
-            <a routerLink="/login">Sign In</a>
-            <a routerLink="/register">Register</a>
-          </div>
-          <div class="footer-col">
-            <h4>Company</h4>
-            @if (company()?.name) { <p>{{ company()?.name }}</p> }
-            @if (company()?.website) { <a [href]="company()?.website" target="_blank" rel="noopener">{{ company()?.website }}</a> }
-          </div>
-        </div>
-        <div class="footer-bottom">
-          <p>&copy; 2026 RVN Management. All rights reserved.</p>
-        </div>
-      </section>
+      @if (dataReady()) {
+        <app-footer></app-footer>
+      }
     </div>
   `,
   styles: `
@@ -270,7 +234,7 @@ export class LandingComponent implements OnInit, OnDestroy {
   events = signal<Event[]>([]);
   testimonials = signal<Testimonial[]>([]);
   faqs = signal<Faq[]>([]);
-
+  dataReady = signal(false);
   calendarWeeks = signal<CalendarWeek[]>([]);
   selectedDay = signal<CalendarDay | null>(null);
   openFaqId = signal<number | null>(null);
@@ -292,22 +256,31 @@ export class LandingComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    let loaded = 0;
+    const total = 5;
+    const markLoaded = () => {
+      if (++loaded >= total) this.dataReady.set(true);
+    };
     this.subs.push(
-      this.companyService.get().subscribe((res) => {
-        if (res.company) this.company.set(res.company);
+      this.companyService.get().subscribe({
+        next: (res) => { if (res.company) this.company.set(res.company); markLoaded(); },
+        error: markLoaded,
       }),
-      this.eventService.list({ status: 'UPCOMING' }).subscribe((events) => {
-        this.events.set(events);
-        this.buildCalendar(events);
+      this.eventService.list({ status: 'UPCOMING' }).subscribe({
+        next: (events) => { this.events.set(events); this.buildCalendar(events); markLoaded(); },
+        error: markLoaded,
       }),
-      this.testimonialService.list(true).subscribe((testimonials) => {
-        this.testimonials.set(testimonials);
+      this.testimonialService.list(true).subscribe({
+        next: (testimonials) => { this.testimonials.set(testimonials); markLoaded(); },
+        error: markLoaded,
       }),
-      this.faqService.list().subscribe((faqs) => {
-        this.faqs.set(faqs);
+      this.faqService.list().subscribe({
+        next: (faqs) => { this.faqs.set(faqs); markLoaded(); },
+        error: markLoaded,
       }),
-      this.companyService.listServices().subscribe((services) => {
-        this.services.set(services);
+      this.companyService.listServices().subscribe({
+        next: (services) => { this.services.set(services); markLoaded(); },
+        error: markLoaded,
       }),
     );
   }

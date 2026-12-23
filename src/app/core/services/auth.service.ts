@@ -12,8 +12,18 @@ export class AuthService {
   private readonly userKey = 'tiket_user';
   private readonly tokenKey = 'tiket_token';
 
-  private currentUserSubject = new BehaviorSubject<User | null>(this.loadUser());
-  currentUser$: Observable<User | null> = this.currentUserSubject.asObservable();
+  private readonly currentUserSubject: BehaviorSubject<User | null>;
+  currentUser$: Observable<User | null>;
+  private http: HttpClient;
+  private router: Router;
+
+  constructor(http: HttpClient, router: Router) {
+    this.http = http;
+    this.router = router;
+    this.currentUserSubject = new BehaviorSubject<User | null>(this.loadUser());
+    this.currentUser$ = this.currentUserSubject.asObservable();
+  }
+
   getCurrentUser(): User | null {
     return this.currentUserSubject.value;
   }
@@ -26,8 +36,6 @@ export class AuthService {
       return null;
     }
   }
-
-  constructor(private http: HttpClient, private router: Router) {}
 
   getToken(): string | null {
     return localStorage.getItem(this.tokenKey);

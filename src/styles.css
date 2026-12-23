@@ -93,6 +93,14 @@ body {
   color: var(--ink);
 }
 
+button.nav-link--ghost {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
 .nav-cta {
   background: var(--ink);
   color: var(--white);

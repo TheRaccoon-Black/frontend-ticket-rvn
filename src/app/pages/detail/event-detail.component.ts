@@ -9,32 +9,25 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { EventService } from '../../core/services/event.service';
 import { TicketService } from '../../core/services/ticket.service';
 import { Event, EventClass } from '../../core/models/event.model';
 import { TicketPurchaseResponse } from '../../core/models/ticket.model';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { HeaderComponent } from '../../shared/components/header.component';
+import { FooterComponent } from '../../shared/components/footer.component';
 import { Subscription } from 'rxjs';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent],
+  imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent, HeaderComponent, FooterComponent],
   selector: 'app-event-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="event-detail-page">
 
-      <nav class="nav">
-        <a routerLink="/" class="nav-brand">
-          <span class="nav-brand-mark">R</span>
-          RVN<span class="nav-brand-thin">·TICKET</span>
-        </a>
-        <div class="nav-links">
-          <a routerLink="/" class="nav-link">Home</a>
-          <a routerLink="/login" class="nav-link">Sign In</a>
-          <a routerLink="/register" class="nav-link nav-cta">Register</a>
-        </div>
-      </nav>
+      <app-header></app-header>
 
       @if (loading()) {
         <div class="event-detail-loading">
@@ -195,11 +188,9 @@ import { Subscription } from 'rxjs';
         </div>
       }
 
-      <section class="footer">
-        <div class="footer-bottom">
-          <p>&copy; 2026 RVN Management. All rights reserved.</p>
-        </div>
-      </section>
+      @if (!loading()) {
+        <app-footer></app-footer>
+      }
     </div>
   `,
   styles: `

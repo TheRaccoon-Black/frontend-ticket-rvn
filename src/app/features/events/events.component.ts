@@ -1,31 +1,23 @@
 import { Component, OnInit, OnDestroy, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { Subscription, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { EventService } from '../../core/services/event.service';
 import { Event } from '../../core/models/event.model';
+import { HeaderComponent } from '../../shared/components/header.component';
+import { FooterComponent } from '../../shared/components/footer.component';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, HeaderComponent, FooterComponent],
   selector: 'app-events',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="events-page">
 
-      <nav class="nav">
-        <a routerLink="/" class="nav-brand">
-          <span class="nav-brand-mark">R</span>
-          RVN<span class="nav-brand-thin">·TICKET</span>
-        </a>
-        <div class="nav-links">
-          <a routerLink="/" class="nav-link">Home</a>
-          <a routerLink="/login" class="nav-link">Sign In</a>
-          <a routerLink="/register" class="nav-link nav-cta">Register</a>
-        </div>
-      </nav>
+      <app-header></app-header>
 
       <div class="events-hero">
         <p class="events-hero-eyebrow">Upcoming Events</p>
@@ -142,11 +134,9 @@ import { Event } from '../../core/models/event.model';
         }
       </div>
 
-      <section class="footer">
-        <div class="footer-bottom">
-          <p>&copy; 2026 RVN Management. All rights reserved.</p>
-        </div>
-      </section>
+      @if (dataReady()) {
+        <app-footer></app-footer>
+      }
     </div>
   `,
   styles: `
@@ -165,6 +155,7 @@ export class EventsComponent implements OnInit, OnDestroy {
   status = signal('UPCOMING');
   featured = signal(false);
   fetching = signal(false);
+  dataReady = signal(false);
 
   private eventService = inject(EventService);
   private readonly search$ = new Subject<string>();
@@ -219,13 +210,13 @@ export class EventsComponent implements OnInit, OnDestroy {
 
     this.currentSub = this.eventService.list(filters).subscribe({
       next: (events) => {
-        console.log('[EventsComponent] got', events.length, 'events');
         this.events.set(events);
         this.fetching.set(false);
+        this.dataReady.set(true);
       },
-      error: (err) => {
-        console.error('[EventsComponent] fetch error:', err);
+      error: () => {
         this.fetching.set(false);
+        this.dataReady.set(true);
       },
     });
   }
