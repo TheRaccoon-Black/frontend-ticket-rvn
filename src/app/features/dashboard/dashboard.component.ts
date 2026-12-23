@@ -1,12 +1,14 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { EventService } from '../../core/services/event.service';
 import { TicketService } from '../../core/services/ticket.service';
 import { PaymentService } from '../../core/services/payment.service';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { PageHeaderComponent } from '../../shared/components/page-header.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { User } from '../../core/models/user.model';
 import { environment } from '../../../environments/environment';
 
@@ -38,56 +40,9 @@ interface RecentPayment {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, StatusBadgeComponent],
+  imports: [CommonModule, RouterLink, StatusBadgeComponent, PageHeaderComponent, EmptyStateComponent],
   selector: 'app-dashboard',
   template: `
-    <div class="user-page">
-
-      <!-- Sidebar -->
-      <aside class="user-sidebar">
-        <div class="user-sidebar-header">
-          <div class="user-sidebar-logo">R</div>
-          <div class="user-sidebar-brand">RVN<span style="font-weight:300;opacity:0.55">·TICKET</span></div>
-        </div>
-
-        <nav class="user-sidebar-nav">
-          <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
-            <span class="nav-icon">▦</span> Dashboard
-          </a>
-          <a routerLink="/profile" routerLinkActive="active">
-            <span class="nav-icon">◉</span> Profile
-          </a>
-          <a routerLink="/tickets" routerLinkActive="active">
-            <span class="nav-icon">▤</span> My Tickets
-          </a>
-          <a routerLink="/payments" routerLinkActive="active">
-            <span class="nav-icon">▢</span> Payments
-          </a>
-          <a routerLink="/browse" routerLinkActive="active">
-            <span class="nav-icon">▣</span> Browse Events
-          </a>
-        </nav>
-
-        <div class="user-sidebar-footer">
-          @if (user; as u) {
-            <div class="user-sidebar-user">
-              @if (u.avatar) {
-                <img class="user-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
-              } @else {
-                <div class="user-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
-              }
-              <div>
-                <div class="user-sidebar-name">{{ u.name }}</div>
-                <div class="user-sidebar-role">{{ u.email }}</div>
-              </div>
-            </div>
-          }
-          <button class="user-sidebar-logout" (click)="logout()">Logout</button>
-        </div>
-      </aside>
-
-      <!-- Main -->
-      <main class="user-main">
         <div class="user-header">
           <div>
             <h1 class="user-title">Hello, {{ user?.name?.split(' ')[0] || 'there' }} 👋</h1>
@@ -173,7 +128,7 @@ interface RecentPayment {
                 </div>
               } @else {
                 <div class="user-panel-body">
-                  <div class="user-empty">No tickets yet. <a routerLink="/events">Browse events →</a></div>
+                  <app-empty-state variant="user">No tickets yet. <a routerLink="/events">Browse events →</a></app-empty-state>
                 </div>
               }
             </div>
@@ -208,7 +163,7 @@ interface RecentPayment {
                 </div>
               } @else {
                 <div class="user-panel-body">
-                  <div class="user-empty">No upcoming events found.</div>
+                  <app-empty-state variant="user">No upcoming events found.</app-empty-state>
                 </div>
               }
             </div>
@@ -246,7 +201,7 @@ interface RecentPayment {
                     }
                   </div>
                 } @else {
-                  <div class="user-empty">No payments yet.</div>
+                  <app-empty-state variant="user">No payments yet.</app-empty-state>
                 }
               </div>
             </div>
@@ -276,7 +231,7 @@ interface RecentPayment {
                 </div>
               } @else {
                 <div class="user-panel-body">
-                  <div class="user-empty">No payments yet.</div>
+                  <app-empty-state variant="user">No payments yet.</app-empty-state>
                 </div>
               }
             </div>
@@ -309,8 +264,6 @@ interface RecentPayment {
           </div>
 
         </div>
-      </main>
-    </div>
   `,
 })
 export class DashboardComponent implements OnInit {
@@ -437,9 +390,5 @@ export class DashboardComponent implements OnInit {
     if (!url) return '';
     if (url.startsWith('http')) return url;
     return `${environment.apiBaseUrl.replace(/\/api$/, '')}${url.startsWith('/') ? '' : '/'}${url}`;
-  }
-
-  logout(): void {
-    this.authService.logout();
   }
 }

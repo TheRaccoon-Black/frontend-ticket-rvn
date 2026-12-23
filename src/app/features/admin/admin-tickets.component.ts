@@ -1,14 +1,17 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { TicketService } from '../../core/services/ticket.service';
 import { EventService } from '../../core/services/event.service';
 import { PaginationComponent } from '../../shared/components/pagination.component';
+import { PageHeaderComponent } from '../../shared/components/page-header.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state.component';
+import { SpinnerComponent } from '../../shared/components/spinner.component';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog.component';
 import { Ticket } from '../../core/models/ticket.model';
 import { Event, EventClass } from '../../core/models/event.model';
-import { User } from '../../core/models/user.model';
 import { environment } from '../../../environments/environment';
 
 interface VerifyResult {
@@ -23,50 +26,10 @@ interface VerifyResult {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PaginationComponent, PageHeaderComponent, EmptyStateComponent, SpinnerComponent, ConfirmDialogComponent],
   selector: 'app-admin-tickets',
   template: `
-    <div class="admin-page">
-
-      <aside class="admin-sidebar">
-        <div class="admin-sidebar-header">
-          <div class="admin-sidebar-logo">R</div>
-          <div class="admin-sidebar-brand">RVN<span style="font-weight:300;opacity:0.55">·TICKET</span></div>
-        </div>
-        <nav class="admin-sidebar-nav">
-          <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">▦</span> Dashboard</a>
-          <a routerLink="/admin/events" routerLinkActive="active"><span class="nav-icon">▣</span> Events</a>
-          <a routerLink="/admin/tickets" routerLinkActive="active"><span class="nav-icon">▤</span> Tickets</a>
-          <a routerLink="/admin/users" routerLinkActive="active"><span class="nav-icon">◉</span> Users</a>
-          <a routerLink="/admin/payments" routerLinkActive="active"><span class="nav-icon">▢</span> Payments</a>
-          <a routerLink="/admin/content" routerLinkActive="active"><span class="nav-icon">✎</span> Content</a>
-          <a routerLink="/admin/settings" routerLinkActive="active"><span class="nav-icon">⚙</span> Settings</a>
-        </nav>
-        <div class="admin-sidebar-footer">
-          @if (user; as u) {
-            <div class="admin-sidebar-user">
-              @if (u.avatar) {
-                <img class="admin-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
-              } @else {
-                <div class="admin-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
-              }
-              <div>
-                <div class="admin-sidebar-name">{{ u.name }}</div>
-                <div class="admin-sidebar-role">{{ u.role }}</div>
-              </div>
-            </div>
-          }
-          <button class="admin-sidebar-logout" (click)="logout()">Logout</button>
-        </div>
-      </aside>
-
-      <main class="admin-main">
-        <div class="admin-header">
-          <div>
-            <h1 class="admin-title">Tickets</h1>
-            <p class="admin-sub">Browse, verify, and manage all ticket entries</p>
-          </div>
-        </div>
+        <app-page-header title="Tickets" subtitle="Browse, verify, and manage all ticket entries" variant="admin" />
 
         <!-- Verify panel -->
         <div class="ticket-verify-panel">
@@ -182,7 +145,12 @@ interface VerifyResult {
 
         <!-- Tickets table -->
         @if (loading) {
-          <div class="app-spinner"></div>
+          <app-spinner label="Loading tickets…" />
+        } @else if (tickets.length === 0) {
+          <app-empty-state
+            variant="admin"
+            [message]="filterStatus ? 'No tickets match the current filter.' : 'No tickets have been issued yet.'"
+          />
         } @else {
           <div class="admin-panel">
             <div class="admin-table-wrap">
@@ -290,13 +258,15 @@ interface VerifyResult {
             </div>
           </div>
         }
-      </main>
-    </div>
+
+        <!-- Confirm dialog -->
+        @if (confirmMsg) {
+          <app-confirm-dialog [message]="confirmMsg" (confirm)="onConfirm()" (cancel)="onCancelConfirm()" />
+        }
 
   `,
 })
 export class AdminTicketsComponent implements OnInit {
-  user: User | null = null;
 
   tickets: Ticket[] = [];
   meta = { page: 1, perPage: 10, total: 0, totalPages: 1 };
@@ -324,13 +294,29 @@ export class AdminTicketsComponent implements OnInit {
 
   private ticketService = inject(TicketService);
   private eventService = inject(EventService);
-  private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
 
+  // Confirm dialog
+  confirmMsg = '';
+  private confirmAction: (() => void) | null = null;
+
   ngOnInit(): void {
-    this.user = this.authService.getCurrentUser();
     this.loadEventClassOptions();
     this.loadPage(1);
+  }
+
+  onConfirm(): void {
+    this.confirmMsg = '';
+    this.cdr.detectChanges();
+    const action = this.confirmAction;
+    this.confirmAction = null;
+    if (action) action();
+  }
+
+  onCancelConfirm(): void {
+    this.confirmMsg = '';
+    this.confirmAction = null;
+    this.cdr.detectChanges();
   }
 
   loadEventClassOptions(): void {
@@ -433,17 +419,20 @@ export class AdminTicketsComponent implements OnInit {
   }
 
   uncheckTicket(t: Ticket): void {
-    if (!confirm(`Undo check-in for ticket ${t.code}?`)) return;
-    this.ticketService.adminUncheck(t.id).subscribe({
-      next: () => {
-        this.loadPage(this.page);
-        this.cdr.detectChanges();
-      },
-      error: (err: any) => {
-        console.error('[AdminTickets] uncheck:', err);
-        this.cdr.detectChanges();
-      },
-    });
+    this.confirmMsg = `Undo check-in for ticket ${t.code}?`;
+    this.confirmAction = () => {
+      this.ticketService.adminUncheck(t.id).subscribe({
+        next: () => {
+          this.loadPage(this.page);
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => {
+          console.error('[AdminTickets] uncheck:', err);
+          this.cdr.detectChanges();
+        },
+      });
+    };
+    this.cdr.detectChanges();
   }
 
   copyCode(code: string): void {
@@ -456,7 +445,4 @@ export class AdminTicketsComponent implements OnInit {
     return environment.uploadBaseUrl + path;
   }
 
-  logout(): void {
-    this.authService.logout();
-  }
 }

@@ -1,11 +1,13 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { PageHeaderComponent } from '../../shared/components/page-header.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state.component';
+import { SpinnerComponent } from '../../shared/components/spinner.component';
 import { AdminContentService,
   Testimonial, ServiceItem, FaqItem, ContactMessage } from '../../core/services/admin-content.service';
-import { User } from '../../core/models/user.model';
 import { PaymentStatusColor } from '../../core/models/payment.model';
 import { environment } from '../../../environments/environment';
 
@@ -13,50 +15,10 @@ const FAQ_CATEGORIES = ['TICKETING', 'EVENTS', 'ACCOUNTS', 'PAYMENT', 'GENERAL']
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent, EmptyStateComponent, SpinnerComponent],
   selector: 'app-admin-content',
   template: `
-    <div class="admin-page">
-
-      <aside class="admin-sidebar">
-        <div class="admin-sidebar-header">
-          <div class="admin-sidebar-logo">R</div>
-          <div class="admin-sidebar-brand">RVN<span style="font-weight:300;opacity:0.55">·TICKET</span></div>
-        </div>
-        <nav class="admin-sidebar-nav">
-          <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">▦</span> Dashboard</a>
-          <a routerLink="/admin/events" routerLinkActive="active"><span class="nav-icon">▣</span> Events</a>
-          <a routerLink="/admin/tickets" routerLinkActive="active"><span class="nav-icon">▤</span> Tickets</a>
-          <a routerLink="/admin/users" routerLinkActive="active"><span class="nav-icon">◉</span> Users</a>
-          <a routerLink="/admin/payments" routerLinkActive="active"><span class="nav-icon">▢</span> Payments</a>
-          <a routerLink="/admin/content" routerLinkActive="active"><span class="nav-icon">✎</span> Content</a>
-          <a routerLink="/admin/settings" routerLinkActive="active"><span class="nav-icon">⚙</span> Settings</a>
-        </nav>
-        <div class="admin-sidebar-footer">
-          @if (user; as u) {
-            <div class="admin-sidebar-user">
-              @if (u.avatar) {
-                <img class="admin-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
-              } @else {
-                <div class="admin-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
-              }
-              <div>
-                <div class="admin-sidebar-name">{{ u.name }}</div>
-                <div class="admin-sidebar-role">{{ u.role }}</div>
-              </div>
-            </div>
-          }
-          <button class="admin-sidebar-logout" (click)="logout()">Logout</button>
-        </div>
-      </aside>
-
-      <main class="admin-main">
-        <div class="admin-header">
-          <div>
-            <h1 class="admin-title">Content Management</h1>
-            <p class="admin-sub">Testimonials, services, FAQ, and contact messages</p>
-          </div>
-        </div>
+        <app-page-header title="Content Management" subtitle="Testimonials, services, FAQ, and contact messages" variant="admin" />
 
         @if (loading) {
           <div class="app-spinner"></div>
@@ -295,8 +257,6 @@ const FAQ_CATEGORIES = ['TICKETING', 'EVENTS', 'ACCOUNTS', 'PAYMENT', 'GENERAL']
 
         }
 
-      </main>
-    </div>
 
     <!-- ═══ TESTIMONIAL MODAL ═══ -->
     @if (showTestimonialModal) {
@@ -436,7 +396,6 @@ const FAQ_CATEGORIES = ['TICKETING', 'EVENTS', 'ACCOUNTS', 'PAYMENT', 'GENERAL']
   `,
 })
 export class AdminContentComponent implements OnInit {
-  user: User | null = null;
   loading = true;
   saving = false;
   tab: 'testimonials' | 'services' | 'faq' | 'contact' = 'testimonials';
@@ -468,7 +427,6 @@ export class AdminContentComponent implements OnInit {
   readonly FAQ_CATEGORIES = FAQ_CATEGORIES;
 
   private contentService = inject(AdminContentService);
-  private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
 
   get unreadCount(): number {
@@ -476,7 +434,6 @@ export class AdminContentComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.user = this.authService.getCurrentUser();
     Promise.all([
       this.loadData('testimonials'),
       this.loadData('services'),
@@ -758,7 +715,4 @@ export class AdminContentComponent implements OnInit {
     return environment.uploadBaseUrl + path;
   }
 
-  logout(): void {
-    this.authService.logout();
-  }
 }

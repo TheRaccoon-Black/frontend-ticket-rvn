@@ -1,10 +1,11 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
+import { RouterLink } from '@angular/router';
 import { CompanyService, Company, Service } from '../../core/services/company.service';
-import { User } from '../../core/models/user.model';
+import { PageHeaderComponent } from '../../shared/components/page-header.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state.component';
+import { SpinnerComponent } from '../../shared/components/spinner.component';
 import { environment } from '../../../environments/environment';
 
 interface SocialLink {
@@ -14,50 +15,10 @@ interface SocialLink {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent, EmptyStateComponent, SpinnerComponent],
   selector: 'app-admin-settings',
   template: `
-    <div class="admin-page">
-
-      <aside class="admin-sidebar">
-        <div class="admin-sidebar-header">
-          <div class="admin-sidebar-logo">R</div>
-          <div class="admin-sidebar-brand">RVN<span style="font-weight:300;opacity:0.55">·TICKET</span></div>
-        </div>
-        <nav class="admin-sidebar-nav">
-          <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">▦</span> Dashboard</a>
-          <a routerLink="/admin/events" routerLinkActive="active"><span class="nav-icon">▣</span> Events</a>
-          <a routerLink="/admin/tickets" routerLinkActive="active"><span class="nav-icon">▤</span> Tickets</a>
-          <a routerLink="/admin/users" routerLinkActive="active"><span class="nav-icon">◉</span> Users</a>
-          <a routerLink="/admin/payments" routerLinkActive="active"><span class="nav-icon">▢</span> Payments</a>
-          <a routerLink="/admin/content" routerLinkActive="active"><span class="nav-icon">✎</span> Content</a>
-          <a routerLink="/admin/settings" routerLinkActive="active"><span class="nav-icon">⚙</span> Settings</a>
-        </nav>
-        <div class="admin-sidebar-footer">
-          @if (user; as u) {
-            <div class="admin-sidebar-user">
-              @if (u.avatar) {
-                <img class="admin-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
-              } @else {
-                <div class="admin-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
-              }
-              <div>
-                <div class="admin-sidebar-name">{{ u.name }}</div>
-                <div class="admin-sidebar-role">{{ u.role }}</div>
-              </div>
-            </div>
-          }
-          <button class="admin-sidebar-logout" (click)="logout()">Logout</button>
-        </div>
-      </aside>
-
-      <main class="admin-main">
-        <div class="admin-header">
-          <div>
-            <h1 class="admin-title">Settings</h1>
-            <p class="admin-sub">Manage company profile, social links &amp; services</p>
-          </div>
-        </div>
+        <app-page-header title="Settings" subtitle="Manage company profile, social links &amp; services" variant="admin" />
 
         @if (loading) {
           <div class="app-spinner"></div>
@@ -235,13 +196,10 @@ interface SocialLink {
           </div>
 
         }
-      </main>
-    </div>
 
   `,
 })
 export class AdminSettingsComponent implements OnInit {
-  user: User | null = null;
   loading = true;
   saving = false;
   saveMsg = '';
@@ -253,11 +211,9 @@ export class AdminSettingsComponent implements OnInit {
   services: Service[] = [];
 
   private companyService = inject(CompanyService);
-  private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
-    this.user = this.authService.getCurrentUser();
     this.companyService.get().subscribe({
       next: ({ company: c, services: svcs }) => {
         if (c) {
@@ -352,9 +308,5 @@ export class AdminSettingsComponent implements OnInit {
     if (!path) return '';
     if (path.startsWith('http') || path.startsWith('data:')) return path;
     return environment.uploadBaseUrl + path;
-  }
-
-  logout(): void {
-    this.authService.logout();
   }
 }

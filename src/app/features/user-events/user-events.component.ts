@@ -1,73 +1,22 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { EventService } from '../../core/services/event.service';
-import { AuthService } from '../../core/services/auth.service';
 import { Event } from '../../core/models/event.model';
-import { User } from '../../core/models/user.model';
+import { PageHeaderComponent } from '../../shared/components/page-header.component';
+import { SpinnerComponent } from '../../shared/components/spinner.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { environment } from '../../../environments/environment';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent, SpinnerComponent, EmptyStateComponent],
   selector: 'app-user-events',
   template: `
-    <div class="user-page">
-
-      <!-- Sidebar -->
-      <aside class="user-sidebar">
-        <div class="user-sidebar-header">
-          <div class="user-sidebar-logo">R</div>
-          <div class="user-sidebar-brand">RVN<span style="font-weight:300;opacity:0.55">·TICKET</span></div>
-        </div>
-
-        <nav class="user-sidebar-nav">
-          <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
-            <span class="nav-icon">▦</span> Dashboard
-          </a>
-          <a routerLink="/profile" routerLinkActive="active">
-            <span class="nav-icon">◉</span> Profile
-          </a>
-          <a routerLink="/tickets" routerLinkActive="active">
-            <span class="nav-icon">▤</span> My Tickets
-          </a>
-          <a routerLink="/payments" routerLinkActive="active">
-            <span class="nav-icon">▢</span> Payments
-          </a>
-          <a routerLink="/browse" routerLinkActive="active">
-            <span class="nav-icon">▣</span> Browse Events
-          </a>
-        </nav>
-
-        <div class="user-sidebar-footer">
-          @if (user; as u) {
-            <div class="user-sidebar-user">
-              @if (u.avatar) {
-                <img class="user-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
-              } @else {
-                <div class="user-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
-              }
-              <div>
-                <div class="user-sidebar-name">{{ u.name }}</div>
-                <div class="user-sidebar-role">{{ u.email }}</div>
-              </div>
-            </div>
-          }
-          <button class="user-sidebar-logout" (click)="logout()">Logout</button>
-        </div>
-      </aside>
-
-      <!-- Main -->
-      <main class="user-main">
-        <div class="user-header">
-          <div>
-            <h1 class="user-title">Browse Events</h1>
-            <p class="user-sub">Discover upcoming events and grab your tickets</p>
-          </div>
-        </div>
+    <app-page-header title="Browse Events" subtitle="Discover upcoming events and grab your tickets" variant="user" />
 
         <!-- Filter bar -->
         <div class="browse-toolbar">
@@ -96,12 +45,9 @@ import { environment } from '../../../environments/environment';
 
         <!-- Results -->
         @if (fetching()) {
-          <div class="user-loading">
-            <div class="user-spinner"></div>
-            <p class="user-loading-text">Loading events…</p>
-          </div>
+          <app-spinner text="Loading events…" />
         } @else if (events().length === 0) {
-          <div class="user-empty">No events found. Try adjusting your filters.</div>
+          <app-empty-state variant="user">No events found. Try adjusting your filters.</app-empty-state>
         } @else {
           <div class="browse-grid">
             @for (ev of events(); track ev.id) {
@@ -144,12 +90,9 @@ import { environment } from '../../../environments/environment';
             }
           </div>
         }
-      </main>
-    </div>
   `,
 })
 export class UserEventsComponent implements OnInit, OnDestroy {
-  user: User | null = null;
   events = signal<Event[]>([]);
   search = signal('');
   status = signal('UPCOMING');
@@ -157,7 +100,6 @@ export class UserEventsComponent implements OnInit, OnDestroy {
   fetching = signal(false);
 
   private eventService = inject(EventService);
-  private authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
@@ -166,18 +108,6 @@ export class UserEventsComponent implements OnInit, OnDestroy {
   private currentSub: Subscription | null = null;
 
   ngOnInit(): void {
-    this.user = this.authService.getCurrentUser();
-    this.authService.me().subscribe({
-      next: (res: any) => {
-        const u = res?.data?.user ?? res?.user ?? res;
-        if (u && this.authService.hasToken()) {
-          this.user = u;
-          this.cdr.detectChanges();
-        }
-      },
-      error: () => {},
-    });
-
     this.search$.pipe(
       debounceTime(300),
       distinctUntilChanged(),
@@ -235,9 +165,5 @@ export class UserEventsComponent implements OnInit, OnDestroy {
     if (!url) return '';
     if (url.startsWith('http')) return url;
     return `${environment.apiBaseUrl.replace(/\/api$/, '')}${url.startsWith('/') ? '' : '/'}${url}`;
-  }
-
-  logout(): void {
-    this.authService.logout();
   }
 }

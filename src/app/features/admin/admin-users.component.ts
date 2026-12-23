@@ -1,11 +1,17 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 import { PaginationComponent } from '../../shared/components/pagination.component';
+import { PageHeaderComponent } from '../../shared/components/page-header.component';
+import { FilterTabsComponent } from '../../shared/components/filter-tabs.component';
+import { ModalShellComponent } from '../../shared/components/modal-shell.component';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog.component';
+import { SpinnerComponent } from '../../shared/components/spinner.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { User } from '../../core/models/user.model';
 import { environment } from '../../../environments/environment';
 
@@ -32,51 +38,13 @@ interface StatusChip {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive, StatusBadgeComponent, PaginationComponent],
+  schemas: [NO_ERRORS_SCHEMA],
+  imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent, PaginationComponent, PageHeaderComponent, FilterTabsComponent, ModalShellComponent, ConfirmDialogComponent, SpinnerComponent, EmptyStateComponent],
   selector: 'app-admin-users',
   template: `
-    <div class="admin-page">
-
-      <aside class="admin-sidebar">
-        <div class="admin-sidebar-header">
-          <div class="admin-sidebar-logo">R</div>
-          <div class="admin-sidebar-brand">RVN<span style="font-weight:300;opacity:0.55">·TICKET</span></div>
-        </div>
-        <nav class="admin-sidebar-nav">
-          <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">▦</span> Dashboard</a>
-          <a routerLink="/admin/events" routerLinkActive="active"><span class="nav-icon">▣</span> Events</a>
-          <a routerLink="/admin/tickets" routerLinkActive="active"><span class="nav-icon">▤</span> Tickets</a>
-          <a routerLink="/admin/users" routerLinkActive="active"><span class="nav-icon">◉</span> Users</a>
-          <a routerLink="/admin/payments" routerLinkActive="active"><span class="nav-icon">▢</span> Payments</a>
-          <a routerLink="/admin/content" routerLinkActive="active"><span class="nav-icon">✎</span> Content</a>
-          <a routerLink="/admin/settings" routerLinkActive="active"><span class="nav-icon">⚙</span> Settings</a>
-        </nav>
-        <div class="admin-sidebar-footer">
-          @if (user; as u) {
-            <div class="admin-sidebar-user">
-              @if (u.avatar) {
-                <img class="admin-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
-              } @else {
-                <div class="admin-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
-              }
-              <div>
-                <div class="admin-sidebar-name">{{ u.name }}</div>
-                <div class="admin-sidebar-role">{{ u.role }}</div>
-              </div>
-            </div>
-          }
-          <button class="admin-sidebar-logout" (click)="logout()">Logout</button>
-        </div>
-      </aside>
-
-      <main class="admin-main">
-        <div class="admin-header">
-          <div>
-            <h1 class="admin-title">Users</h1>
-            <p class="admin-sub">Manage user accounts, roles, and statuses</p>
-          </div>
+        <app-page-header title="Users" subtitle="Manage user accounts, roles, and statuses" variant="admin">
           <button class="app-btn app-btn--primary" (click)="openCreate()">+ New User</button>
-        </div>
+        </app-page-header>
 
         <!-- Toolbar -->
         <div class="ev-toolbar">
@@ -110,21 +78,15 @@ interface StatusChip {
             </div>
             <div class="ev-status-count">{{ meta.total }} users</div>
           </div>
-          <div class="ev-filter-tabs">
-            @for (chip of statusChips; track chip.value) {
-              <button
-                [class]="'ev-filter-tab' + (filterStatus === chip.value ? ' ev-filter-tab--active' : '')"
-                (click)="changeStatus(chip.value)"
-                type="button">
-                {{ chip.label }}
-              </button>
-            }
-          </div>
+          <app-filter-tabs
+            [tabs]="statusChips.map((c) => ({ label: c.label, value: c.value }))"
+            [active]="filterStatus"
+            (selected)="changeStatus($event)" />
         </div>
 
         <!-- Users table -->
         @if (loading) {
-          <div class="app-spinner"></div>
+          <app-spinner />
         } @else {
           <div class="admin-panel">
             <div class="admin-table-wrap">
@@ -196,86 +158,85 @@ interface StatusChip {
             </div>
           </div>
         }
-      </main>
-    </div>
 
     <!-- Create / Edit User Modal -->
     @if (userForm) {
-      <div class="modal-overlay" (click)="closeUserForm()">
-        <div class="modal-card" (click)="$event.stopPropagation()">
-          <div class="modal-header">
-            <h3 class="modal-title">{{ userForm.id ? 'Edit User' : 'New User' }}</h3>
-            <button class="modal-close" (click)="closeUserForm()">✕</button>
-          </div>
-          <div class="modal-body">
-            <form (ngSubmit)="saveUser()" #f="ngForm" class="form-grid">
+      <app-modal-shell
+        [title]="userForm.id ? 'Edit User' : 'New User'"
+        (close)="closeUserForm()">
+        <ng-container [modalBody]>
+          <form (ngSubmit)="saveUser()" #f="ngForm" class="form-grid">
+            <div class="form-field">
+              <label for="u-name">Name *</label>
+              <input id="u-name" type="text" name="name" [(ngModel)]="userForm.name" required minlength="2" placeholder="Full name">
+            </div>
+            <div class="form-field">
+              <label for="u-email">Email *</label>
+              <input id="u-email" type="email" name="email" [(ngModel)]="userForm.email" required placeholder="email@example.com">
+            </div>
+            @if (!userForm.id) {
               <div class="form-field">
-                <label for="u-name">Name *</label>
-                <input id="u-name" type="text" name="name" [(ngModel)]="userForm.name" required minlength="2" placeholder="Full name">
+                <label for="u-pass">Password *</label>
+                <input id="u-pass" type="text" name="password" [(ngModel)]="userForm.password" required minlength="8" placeholder="Min. 8 characters">
               </div>
+            } @else {
               <div class="form-field">
-                <label for="u-email">Email *</label>
-                <input id="u-email" type="email" name="email" [(ngModel)]="userForm.email" required placeholder="email@example.com">
+                <label for="u-pass2">New Password</label>
+                <input id="u-pass2" type="text" name="password" [(ngModel)]="userForm.password" minlength="8" placeholder="Leave blank to keep current">
               </div>
-              @if (!userForm.id) {
-                <div class="form-field">
-                  <label for="u-pass">Password *</label>
-                  <input id="u-pass" type="text" name="password" [(ngModel)]="userForm.password" required minlength="8" placeholder="Min. 8 characters">
-                </div>
-              } @else {
-                <div class="form-field">
-                  <label for="u-pass2">New Password</label>
-                  <input id="u-pass2" type="text" name="password" [(ngModel)]="userForm.password" minlength="8" placeholder="Leave blank to keep current">
-                </div>
-              }
+            }
+            <div class="form-field">
+              <label for="u-role">Role</label>
+              <select id="u-role" name="role" [(ngModel)]="userForm.role">
+                <option value="USER">User</option>
+                <option value="STAFF">Staff</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </div>
+            @if (userForm.id) {
               <div class="form-field">
-                <label for="u-role">Role</label>
-                <select id="u-role" name="role" [(ngModel)]="userForm.role">
-                  <option value="USER">User</option>
-                  <option value="STAFF">Staff</option>
-                  <option value="ADMIN">Admin</option>
+                <label for="u-status">Status</label>
+                <select id="u-status" name="status" [(ngModel)]="userForm.status">
+                  <option value="ACTIVE">Active</option>
+                  <option value="DEACTIVATED">Deactivated</option>
                 </select>
               </div>
-              @if (userForm.id) {
-                <div class="form-field">
-                  <label for="u-status">Status</label>
-                  <select id="u-status" name="status" [(ngModel)]="userForm.status">
-                    <option value="ACTIVE">Active</option>
-                    <option value="DEACTIVATED">Deactivated</option>
-                  </select>
+            }
+            <div class="form-field form-field--full">
+              <label for="u-avatar">Avatar</label>
+              @if (computedAvatarUrl) {
+                <div class="cover-preview">
+                  <img [src]="computedAvatarUrl" alt="Avatar preview">
+                  <button type="button" class="cover-remove" (click)="removeAvatar()">✕</button>
                 </div>
               }
-              <div class="form-field form-field--full">
-                <label for="u-avatar">Avatar</label>
-                @if (computedAvatarUrl) {
-                  <div class="cover-preview">
-                    <img [src]="computedAvatarUrl" alt="Avatar preview">
-                    <button type="button" class="cover-remove" (click)="removeAvatar()">✕</button>
-                  </div>
-                }
-                <label class="cover-upload-label">
-                  <span>Upload avatar</span>
-                  <input id="u-avatar" type="file" name="avatar" accept="image/*"
-                    (change)="onAvatarSelected($event)">
-                </label>
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button class="app-btn app-btn--ghost" (click)="closeUserForm()">Cancel</button>
-            <button class="app-btn app-btn--primary" [disabled]="!f.valid || saving" (click)="saveUser()">
-              {{ saving ? 'Saving…' : (userForm.id ? 'Save Changes' : 'Create User') }}
-            </button>
-          </div>
-        </div>
-      </div>
+              <label class="cover-upload-label">
+                <span>Upload avatar</span>
+                <input id="u-avatar" type="file" name="avatar" accept="image/*"
+                  (change)="onAvatarSelected($event)">
+              </label>
+            </div>
+          </form>
+        </ng-container>
+        <ng-container [modalFooter]>
+          <button class="app-btn app-btn--ghost" (click)="closeUserForm()">Cancel</button>
+          <button class="app-btn app-btn--primary" [disabled]="!f.valid || saving" (click)="saveUser()">
+            {{ saving ? 'Saving…' : (userForm.id ? 'Save Changes' : 'Create User') }}
+          </button>
+        </ng-container>
+      </app-modal-shell>
+    }
+
+    <!-- Confirm dialog -->
+    @if (confirmMsg) {
+      <app-confirm-dialog [message]="confirmMsg" (confirm)="onConfirm()" (cancel)="onCancelConfirm()" />
     }
 
   `,
 })
 export class AdminUsersComponent implements OnInit {
-  user: User | null = null;
 
+  user: User | null = null;
   users: User[] = [];
   meta = { page: 1, perPage: 10, total: 0, totalPages: 1 };
   loading = true;
@@ -305,6 +266,10 @@ export class AdminUsersComponent implements OnInit {
   avatarPreviewUrl: string | null = null;
   saving = false;
 
+  // Confirm dialog
+  confirmMsg = '';
+  private confirmAction: (() => void) | null = null;
+
   private userService = inject(UserService);
   private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
@@ -312,6 +277,20 @@ export class AdminUsersComponent implements OnInit {
   ngOnInit(): void {
     this.user = this.authService.getCurrentUser();
     this.loadPage(1);
+  }
+
+  onConfirm(): void {
+    this.confirmMsg = '';
+    this.cdr.detectChanges();
+    const action = this.confirmAction;
+    this.confirmAction = null;
+    if (action) action();
+  }
+
+  onCancelConfirm(): void {
+    this.confirmMsg = '';
+    this.confirmAction = null;
+    this.cdr.detectChanges();
   }
 
   loadPage(p: number): void {
@@ -350,8 +329,8 @@ export class AdminUsersComponent implements OnInit {
     this.loadPage(1);
   }
 
-  changeStatus(status: string): void {
-    this.filterStatus = status;
+  changeStatus(status: string | number | null): void {
+    this.filterStatus = (status ?? '') as string;
     this.loadPage(1);
   }
 
@@ -483,14 +462,17 @@ export class AdminUsersComponent implements OnInit {
 
   deleteUser(u: User): void {
     if (u.id === this.user?.id) return;
-    if (!confirm(`Delete user "${u.name}"? This cannot be undone.`)) return;
-    this.userService.delete(u.id).subscribe({
-      next: () => {
-        this.loadPage(this.page);
-        this.cdr.detectChanges();
-      },
-      error: (err: any) => console.error('[AdminUsers] delete user:', err),
-    });
+    this.confirmMsg = `Delete user "${u.name}"? This cannot be undone.`;
+    this.confirmAction = () => {
+      this.userService.delete(u.id).subscribe({
+        next: () => {
+          this.loadPage(this.page);
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => console.error('[AdminUsers] delete user:', err),
+      });
+    };
+    this.cdr.detectChanges();
   }
 
   resolveUrl(path: string | null): string {
@@ -499,7 +481,4 @@ export class AdminUsersComponent implements OnInit {
     return environment.uploadBaseUrl + path;
   }
 
-  logout(): void {
-    this.authService.logout();
-  }
 }

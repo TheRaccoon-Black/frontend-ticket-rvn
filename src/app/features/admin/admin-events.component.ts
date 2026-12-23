@@ -1,13 +1,17 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
+import { RouterLink } from '@angular/router';
 import { EventService } from '../../core/services/event.service';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 import { PaginationComponent } from '../../shared/components/pagination.component';
+import { PageHeaderComponent } from '../../shared/components/page-header.component';
+import { FilterTabsComponent } from '../../shared/components/filter-tabs.component';
+import { ModalShellComponent } from '../../shared/components/modal-shell.component';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog.component';
+import { SpinnerComponent } from '../../shared/components/spinner.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { Event, EventClass, EventClassCreate } from '../../core/models/event.model';
-import { User } from '../../core/models/user.model';
 import { environment } from '../../../environments/environment';
 
 interface EventForm {
@@ -38,53 +42,13 @@ interface ClassForm {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive, StatusBadgeComponent, PaginationComponent],
+  schemas: [NO_ERRORS_SCHEMA],
+  imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent, PaginationComponent, PageHeaderComponent, FilterTabsComponent, ModalShellComponent, ConfirmDialogComponent, SpinnerComponent, EmptyStateComponent],
   selector: 'app-admin-events',
   template: `
-    <div class="admin-page">
-
-      <!-- Sidebar -->
-      <aside class="admin-sidebar">
-        <div class="admin-sidebar-header">
-          <div class="admin-sidebar-logo">R</div>
-          <div class="admin-sidebar-brand">RVN<span style="font-weight:300;opacity:0.55">·TICKET</span></div>
-        </div>
-        <nav class="admin-sidebar-nav">
-          <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><span class="nav-icon">▦</span> Dashboard</a>
-          <a routerLink="/admin/events" routerLinkActive="active"><span class="nav-icon">▣</span> Events</a>
-          <a routerLink="/admin/tickets" routerLinkActive="active"><span class="nav-icon">▤</span> Tickets</a>
-          <a routerLink="/admin/users" routerLinkActive="active"><span class="nav-icon">◉</span> Users</a>
-          <a routerLink="/admin/payments" routerLinkActive="active"><span class="nav-icon">▢</span> Payments</a>
-          <a routerLink="/admin/content" routerLinkActive="active"><span class="nav-icon">✎</span> Content</a>
-          <a routerLink="/admin/settings" routerLinkActive="active"><span class="nav-icon">⚙</span> Settings</a>
-        </nav>
-        <div class="admin-sidebar-footer">
-          @if (user; as u) {
-            <div class="admin-sidebar-user">
-              @if (u.avatar) {
-                <img class="admin-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
-              } @else {
-                <div class="admin-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
-              }
-              <div>
-                <div class="admin-sidebar-name">{{ u.name }}</div>
-                <div class="admin-sidebar-role">{{ u.role }}</div>
-              </div>
-            </div>
-          }
-          <button class="admin-sidebar-logout" (click)="logout()">Logout</button>
-        </div>
-      </aside>
-
-      <!-- Main -->
-      <main class="admin-main">
-        <div class="admin-header">
-          <div>
-            <h1 class="admin-title">Events</h1>
-            <p class="admin-sub">Manage all events, ticket classes, and configurations</p>
-          </div>
+        <app-page-header title="Events" subtitle="Manage all events, ticket classes, and configurations" variant="admin">
           <button class="app-btn app-btn--primary" (click)="openCreate()">+ New Event</button>
-        </div>
+        </app-page-header>
 
         <!-- Toolbar: search + filters + perPage -->
         <div class="ev-toolbar">
@@ -116,21 +80,15 @@ interface ClassForm {
               {{ meta.total }} events
             </div>
           </div>
-          <div class="ev-filter-tabs">
-            @for (tab of filterTabs; track tab.value) {
-              <button
-                [class]="'ev-filter-tab' + (filterStatus === tab.value ? ' ev-filter-tab--active' : '')"
-                (click)="changeFilter(tab.value)"
-                type="button">
-                {{ tab.label }}
-              </button>
-            }
-          </div>
+          <app-filter-tabs
+            [tabs]="filterTabs.map((t) => ({ label: t.label, value: t.value }))"
+            [active]="filterStatus"
+            (selected)="changeFilter($event)" />
         </div>
 
         <!-- Events table -->
         @if (loading) {
-          <div class="app-spinner"></div>
+          <app-spinner />
         } @else {
           <div class="admin-panel">
             <div class="admin-table-wrap">
@@ -186,7 +144,7 @@ interface ClassForm {
                               <button class="admin-action-btn" (click)="openCreateClass(ev)">+ Add Class</button>
                             </div>
                             @if (classesLoading) {
-                              <div class="app-spinner" style="padding:1.5rem 0"></div>
+                              <div style="padding:1.5rem 0"><app-spinner /></div>
                             } @else if (currentClasses.length === 0) {
                               <p style="font-size:0.8125rem;color:var(--ink-muted);padding:1rem 1.5rem">No ticket classes for this event.</p>
                             } @else {
@@ -246,149 +204,142 @@ interface ClassForm {
             </div>
           </div>
         }
-      </main>
-
-    </div>
 
     <!-- Create/Edit Event Modal -->
     @if (eventForm) {
-      <div class="modal-overlay" (click)="closeEventForm()">
-        <div class="modal-card" (click)="$event.stopPropagation()">
-          <div class="modal-header">
-            <h3 class="modal-title">{{ eventForm.id ? 'Edit Event' : 'New Event' }}</h3>
-            <button class="modal-close" (click)="closeEventForm()">✕</button>
-          </div>
-          <div class="modal-body">
-            <form (ngSubmit)="saveEvent()" #f="ngForm" class="form-grid">
-              <div class="form-field form-field--full">
-                <label for="ev-title">Title *</label>
-                <input id="ev-title" type="text" name="title" [(ngModel)]="eventForm.title" required minlength="2" placeholder="Event title">
-              </div>
-              <div class="form-field form-field--full">
-                <label for="ev-desc">Description *</label>
-                <textarea id="ev-desc" name="description" [(ngModel)]="eventForm.description" required placeholder="Event description" rows="3"></textarea>
-              </div>
-              <div class="form-field">
-                <label for="ev-venue">Venue *</label>
-                <input id="ev-venue" type="text" name="venue" [(ngModel)]="eventForm.venue" required placeholder="Venue name">
-              </div>
-              <div class="form-field">
-                <label for="ev-date">Event Date *</label>
-                <input id="ev-date" type="datetime-local" name="eventDate" [(ngModel)]="eventForm.eventDate" required>
-              </div>
-              <div class="form-field">
-                <label for="ev-status">Status</label>
-                <select id="ev-status" name="status" [(ngModel)]="eventForm.status">
-                  <option value="DRAFT">Draft</option>
-                  <option value="UPCOMING">Upcoming</option>
-                  <option value="ONGOING">Ongoing</option>
-                  <option value="PAST">Past</option>
-                  <option value="CANCELLED">Cancelled</option>
-                </select>
-              </div>
-              <div class="form-field form-field--full">
-                <label for="ev-cover">Cover Image</label>
-                @if (computedCoverPreviewUrl || eventForm.coverFile) {
-                  <div class="cover-preview">
-                    @if (computedCoverPreviewUrl) {
-                      <img [src]="computedCoverPreviewUrl" alt="Cover preview">
-                    }
-                    @if (eventForm.coverImage && !eventForm.coverFile) {
-                      <span class="cover-preview-url">{{ eventForm.coverImage }}</span>
-                    }
-                    <button type="button" class="cover-remove" (click)="removeCover()">✕</button>
-                  </div>
-                } @else {
-                  <p class="cover-hint">No image uploaded. Files will be sent to the server.</p>
-                }
-                <label class="cover-upload-label">
-                  <span>Upload cover image</span>
-                  <input id="ev-cover" type="file" name="coverImage" accept="image/*"
-                    (change)="onCoverFileSelected($event)">
-                </label>
-              </div>
-              <div class="form-field form-field--full">
-                <label class="form-check">
-                  <input type="checkbox" name="isFeatured" [(ngModel)]="eventForm.isFeatured">
-                  <span>Featured event</span>
-                </label>
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button class="app-btn app-btn--ghost" (click)="closeEventForm()">Cancel</button>
-            <button class="app-btn app-btn--primary" [disabled]="!f.valid || saving" (click)="saveEvent()">
-              {{ saving ? 'Saving…' : (eventForm.id ? 'Save Changes' : 'Create Event') }}
-            </button>
-          </div>
-        </div>
-      </div>
+      <app-modal-shell
+        [title]="eventForm.id ? 'Edit Event' : 'New Event'"
+        (close)="closeEventForm()">
+        <ng-container [modalBody]>
+          <form (ngSubmit)="saveEvent()" #f="ngForm" class="form-grid">
+            <div class="form-field form-field--full">
+              <label for="ev-title">Title *</label>
+              <input id="ev-title" type="text" name="title" [(ngModel)]="eventForm.title" required minlength="2" placeholder="Event title">
+            </div>
+            <div class="form-field form-field--full">
+              <label for="ev-desc">Description *</label>
+              <textarea id="ev-desc" name="description" [(ngModel)]="eventForm.description" required placeholder="Event description" rows="3"></textarea>
+            </div>
+            <div class="form-field">
+              <label for="ev-venue">Venue *</label>
+              <input id="ev-venue" type="text" name="venue" [(ngModel)]="eventForm.venue" required placeholder="Venue name">
+            </div>
+            <div class="form-field">
+              <label for="ev-date">Event Date *</label>
+              <input id="ev-date" type="datetime-local" name="eventDate" [(ngModel)]="eventForm.eventDate" required>
+            </div>
+            <div class="form-field">
+              <label for="ev-status">Status</label>
+              <select id="ev-status" name="status" [(ngModel)]="eventForm.status">
+                <option value="DRAFT">Draft</option>
+                <option value="UPCOMING">Upcoming</option>
+                <option value="ONGOING">Ongoing</option>
+                <option value="PAST">Past</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+            </div>
+            <div class="form-field form-field--full">
+              <label for="ev-cover">Cover Image</label>
+              @if (computedCoverPreviewUrl || eventForm.coverFile) {
+                <div class="cover-preview">
+                  @if (computedCoverPreviewUrl) {
+                    <img [src]="computedCoverPreviewUrl" alt="Cover preview">
+                  }
+                  @if (eventForm.coverImage && !eventForm.coverFile) {
+                    <span class="cover-preview-url">{{ eventForm.coverImage }}</span>
+                  }
+                  <button type="button" class="cover-remove" (click)="removeCover()">✕</button>
+                </div>
+              } @else {
+                <p class="cover-hint">No image uploaded. Files will be sent to the server.</p>
+              }
+              <label class="cover-upload-label">
+                <span>Upload cover image</span>
+                <input id="ev-cover" type="file" name="coverImage" accept="image/*"
+                  (change)="onCoverFileSelected($event)">
+              </label>
+            </div>
+            <div class="form-field form-field--full">
+              <label class="form-check">
+                <input type="checkbox" name="isFeatured" [(ngModel)]="eventForm.isFeatured">
+                <span>Featured event</span>
+              </label>
+            </div>
+          </form>
+        </ng-container>
+        <ng-container [modalFooter]>
+          <button class="app-btn app-btn--ghost" (click)="closeEventForm()">Cancel</button>
+          <button class="app-btn app-btn--primary" [disabled]="!f.valid || saving" (click)="saveEvent()">
+            {{ saving ? 'Saving…' : (eventForm.id ? 'Save Changes' : 'Create Event') }}
+          </button>
+        </ng-container>
+      </app-modal-shell>
     }
 
     <!-- Create/Edit Class Modal -->
     @if (classForm) {
-      <div class="modal-overlay" (click)="closeClassForm()">
-        <div class="modal-card" (click)="$event.stopPropagation()">
-          <div class="modal-header">
-            <h3 class="modal-title">{{ classForm.id ? 'Edit Ticket Class' : 'Add Ticket Class' }}</h3>
-            <button class="modal-close" (click)="closeClassForm()">✕</button>
-          </div>
-          <div class="modal-body">
-            <form (ngSubmit)="saveClass()" #cf="ngForm" class="form-grid">
-              <div class="form-field form-field--full">
-                <label for="cls-name">Class Name *</label>
-                <input id="cls-name" type="text" name="name" [(ngModel)]="classForm.name" required minlength="2" placeholder="e.g. VIP, General, Early Bird">
-              </div>
-              <div class="form-field form-field--full">
-                <label for="cls-desc">Description</label>
-                <textarea id="cls-desc" name="description" [(ngModel)]="classForm.description" rows="2" placeholder="Optional description"></textarea>
-              </div>
-              <div class="form-field">
-                <label for="cls-price">Price (Rp) *</label>
-                <input id="cls-price" type="number" name="price" [(ngModel)]="classForm.price" min="0" required>
-              </div>
-              <div class="form-field">
-                <label for="cls-cap">Capacity</label>
-                <input id="cls-cap" type="number" name="capacity" [(ngModel)]="classForm.capacity" min="0" placeholder="Unlimited">
-              </div>
-              <div class="form-field form-field--full">
-                <label for="cls-loc">Location</label>
-                <input id="cls-loc" type="text" name="location" [(ngModel)]="classForm.location" placeholder="e.g. Main Hall, VIP Room">
-              </div>
-              <div class="form-field form-field--full">
-                <label for="cls-benefits">Benefits <span style="color:var(--ink-muted);text-transform:none;font-size:0.625rem">(comma-separated)</span></label>
-                <input id="cls-benefits" type="text" [(ngModel)]="benefitsInput" name="benefits" placeholder="Free entry, Parking included, Meet & greet">
-              </div>
-              <div class="form-field form-field--full">
-                <label for="cls-image">Class Image</label>
-                @if (computedClassImagePreviewUrl) {
-                  <div class="cover-preview">
-                    <img [src]="computedClassImagePreviewUrl" alt="Class image preview">
-                    <button type="button" class="cover-remove" (click)="removeClassImage()">✕</button>
-                  </div>
-                }
-                <label class="cover-upload-label">
-                  <span>Upload class image</span>
-                  <input id="cls-image" type="file" name="image" accept="image/*"
-                    (change)="onClassImageSelected($event)">
-                </label>
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button class="app-btn app-btn--ghost" (click)="closeClassForm()">Cancel</button>
-            <button class="app-btn app-btn--primary" [disabled]="!cf.valid || saving" (click)="saveClass()">
-              {{ saving ? 'Saving…' : (classForm.id ? 'Save Changes' : 'Add Class') }}
-            </button>
-          </div>
-        </div>
-      </div>
+      <app-modal-shell
+        [title]="classForm.id ? 'Edit Ticket Class' : 'Add Ticket Class'"
+        (close)="closeClassForm()">
+        <ng-container [modalBody]>
+          <form (ngSubmit)="saveClass()" #cf="ngForm" class="form-grid">
+            <div class="form-field form-field--full">
+              <label for="cls-name">Class Name *</label>
+              <input id="cls-name" type="text" name="name" [(ngModel)]="classForm.name" required minlength="2" placeholder="e.g. VIP, General, Early Bird">
+            </div>
+            <div class="form-field form-field--full">
+              <label for="cls-desc">Description</label>
+              <textarea id="cls-desc" name="description" [(ngModel)]="classForm.description" rows="2" placeholder="Optional description"></textarea>
+            </div>
+            <div class="form-field">
+              <label for="cls-price">Price (Rp) *</label>
+              <input id="cls-price" type="number" name="price" [(ngModel)]="classForm.price" min="0" required>
+            </div>
+            <div class="form-field">
+              <label for="cls-cap">Capacity</label>
+              <input id="cls-cap" type="number" name="capacity" [(ngModel)]="classForm.capacity" min="0" placeholder="Unlimited">
+            </div>
+            <div class="form-field form-field--full">
+              <label for="cls-loc">Location</label>
+              <input id="cls-loc" type="text" name="location" [(ngModel)]="classForm.location" placeholder="e.g. Main Hall, VIP Room">
+            </div>
+            <div class="form-field form-field--full">
+              <label for="cls-benefits">Benefits <span style="color:var(--ink-muted);text-transform:none;font-size:0.625rem">(comma-separated)</span></label>
+              <input id="cls-benefits" type="text" [(ngModel)]="benefitsInput" name="benefits" placeholder="Free entry, Parking included, Meet & greet">
+            </div>
+            <div class="form-field form-field--full">
+              <label for="cls-image">Class Image</label>
+              @if (computedClassImagePreviewUrl) {
+                <div class="cover-preview">
+                  <img [src]="computedClassImagePreviewUrl" alt="Class image preview">
+                  <button type="button" class="cover-remove" (click)="removeClassImage()">✕</button>
+                </div>
+              }
+              <label class="cover-upload-label">
+                <span>Upload class image</span>
+                <input id="cls-image" type="file" name="image" accept="image/*"
+                  (change)="onClassImageSelected($event)">
+              </label>
+            </div>
+          </form>
+        </ng-container>
+        <ng-container [modalFooter]>
+          <button class="app-btn app-btn--ghost" (click)="closeClassForm()">Cancel</button>
+          <button class="app-btn app-btn--primary" [disabled]="!cf.valid || saving" (click)="saveClass()">
+            {{ saving ? 'Saving…' : (classForm.id ? 'Save Changes' : 'Add Class') }}
+          </button>
+        </ng-container>
+      </app-modal-shell>
+    }
+
+    <!-- Confirm dialog -->
+    @if (confirmMsg) {
+      <app-confirm-dialog [message]="confirmMsg" (confirm)="onConfirm()" (cancel)="onCancelConfirm()" />
     }
 
   `,
 })
 export class AdminEventsComponent implements OnInit {
-  user: User | null = null;
 
   // List state
   events: Event[] = [];
@@ -428,13 +379,29 @@ export class AdminEventsComponent implements OnInit {
   classImageFile: File | null = null;
   classImagePreviewUrl: string | null = null;
 
-  private authService = inject(AuthService);
+  // Confirm dialog
+  confirmMsg = '';
+  private confirmAction: (() => void) | null = null;
+
   private eventService = inject(EventService);
   private cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
-    this.user = this.authService.getCurrentUser();
     this.loadPage(1);
+  }
+
+  onConfirm(): void {
+    this.confirmMsg = '';
+    this.cdr.detectChanges();
+    const action = this.confirmAction;
+    this.confirmAction = null;
+    if (action) action();
+  }
+
+  onCancelConfirm(): void {
+    this.confirmMsg = '';
+    this.confirmAction = null;
+    this.cdr.detectChanges();
   }
 
   loadPage(p: number): void {
@@ -460,8 +427,8 @@ export class AdminEventsComponent implements OnInit {
     });
   }
 
-  changeFilter(status: string): void {
-    this.filterStatus = status;
+  changeFilter(status: string | number | null): void {
+    this.filterStatus = (status ?? '') as string;
     this.loadPage(1);
   }
 
@@ -592,15 +559,18 @@ export class AdminEventsComponent implements OnInit {
   }
 
   deleteEvent(ev: Event): void {
-    if (!confirm(`Delete "${ev.title}"? This will also remove its ticket classes.`)) return;
-    this.eventService.adminDelete(ev.id).subscribe({
-      next: () => {
-        this.expandedEventId = null;
-        this.loadPage(this.page);
-        this.cdr.detectChanges();
-      },
-      error: (err: any) => console.error('[AdminEvents] delete event:', err),
-    });
+    this.confirmMsg = `Delete "${ev.title}"? This will also remove its ticket classes.`;
+    this.confirmAction = () => {
+      this.eventService.adminDelete(ev.id).subscribe({
+        next: () => {
+          this.expandedEventId = null;
+          this.loadPage(this.page);
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => console.error('[AdminEvents] delete event:', err),
+      });
+    };
+    this.cdr.detectChanges();
   }
 
   // ── Classes ─────────────────────────────────────────────
@@ -749,30 +719,29 @@ export class AdminEventsComponent implements OnInit {
   }
 
   deleteClass(cls: EventClass): void {
-    if (!confirm(`Delete class "${cls.name}"?`)) return;
-    this.eventService.deleteClass(cls.id).subscribe({
-      next: () => {
-        // refresh expanded event's classes
-        if (this.expandedEventId) {
-          this.classesLoading = true;
-          this.eventService.getClasses(this.expandedEventId).subscribe({
-            next: (res: any) => {
-              this.currentClasses = res?.data?.classes || [];
-              this.classesLoading = false;
-              this.cdr.detectChanges();
-            },
-            error: () => { this.classesLoading = false; this.cdr.detectChanges(); },
-          });
-        }
-        this.cdr.detectChanges();
-      },
-      error: (err: any) => console.error('[AdminEvents] delete class:', err),
-    });
+    this.confirmMsg = `Delete class "${cls.name}"?`;
+    this.confirmAction = () => {
+      this.eventService.deleteClass(cls.id).subscribe({
+        next: () => {
+          if (this.expandedEventId) {
+            this.classesLoading = true;
+            this.eventService.getClasses(this.expandedEventId).subscribe({
+              next: (res: any) => {
+                this.currentClasses = res?.data?.classes || [];
+                this.classesLoading = false;
+                this.cdr.detectChanges();
+              },
+              error: () => { this.classesLoading = false; this.cdr.detectChanges(); },
+            });
+          }
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => console.error('[AdminEvents] delete class:', err),
+      });
+    };
+    this.cdr.detectChanges();
   }
 
-  logout(): void {
-    this.authService.logout();
-  }
 
   resolveImageUrl(path: string | null | undefined): string {
     if (!path) return '';
@@ -780,7 +749,4 @@ export class AdminEventsComponent implements OnInit {
     return environment.uploadBaseUrl + path;
   }
 
-  resolveUrl(path: string | null): string {
-    return this.resolveImageUrl(path);
-  }
 }

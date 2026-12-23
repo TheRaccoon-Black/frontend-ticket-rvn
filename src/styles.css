@@ -5229,6 +5229,283 @@ select.admin-form-input {
   align-items: center;
 }
 
+/* Shared PageHeader (replaces .user-header / .admin-header) */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.page-header-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 300;
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.15;
+}
+
+.page-sub {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  margin: 0.375rem 0 0;
+}
+
+/* Shared Modal (replaces .modal-overlay/.modal-card) */
+.modal-shell {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,26,26,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 1.5rem;
+}
+
+.modal-shell-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  width: 100%;
+  max-width: 28rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.modal-shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.modal-shell-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+
+.modal-shell-close {
+  min-width: 2rem;
+  min-height: 2rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.modal-shell-close:hover {
+  color: var(--ink);
+  border-color: var(--ink-muted);
+  background: var(--bg-soft, #f6f7f8);
+}
+
+.modal-shell-body {
+  padding: 1.5rem;
+}
+
+.modal-shell-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1.1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--white);
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+
+/* Shared Spinner */
+.shared-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 0;
+  gap: 1rem;
+}
+
+.shared-spinner-circle {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.shared-spinner-text {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+/* Shared Empty State */
+.shared-empty {
+  padding: 1.5rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  background: var(--accent-soft);
+  border: 1px solid rgba(200,75,0,0.18);
+  border-radius: 4px;
+}
+
+.shared-empty a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.shared-empty a:hover {
+  text-decoration: underline;
+}
+
+/* Shared Filter Tabs */
+.filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-tab {
+  padding: 0.5rem 1rem;
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.filter-tab:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filter-tab--active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.filter-tab--active:hover {
+  color: var(--white);
+}
+
+/* Shared Confirm Dialog */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,26,26,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  padding: 1.5rem;
+}
+
+.confirm-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  width: 100%;
+  max-width: 20rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  overflow: hidden;
+}
+
+.confirm-body {
+  padding: 1.5rem;
+}
+
+.confirm-message {
+  font-size: 0.875rem;
+  color: var(--ink);
+  margin: 0 0 0.25rem;
+}
+
+.confirm-detail {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem 1.25rem;
+}
+
+.confirm-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.confirm-btn--cancel {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+}
+
+.confirm-btn--cancel:hover {
+  background: var(--bg-alt);
+}
+
+.confirm-btn--danger {
+  background: #dc2626;
+  border: 1px solid #dc2626;
+  color: white;
+}
+
+.confirm-btn--danger:hover {
+  background: #b91c1c;
+}
+
+.confirm-btn--primary {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: white;
+}
+
+.confirm-btn--primary:hover {
+  opacity: 0.9;
+}
+
 /* Buttons */
 .user-btn {
   display: inline-block;
@@ -6398,5 +6675,104 @@ select.admin-form-input {
   .browse-search {
     max-width: none;
   }
+}
+
+/* ═══════════════════════════════════════════════════
+   SHARED COMPONENTS — Unified CSS
+   ═══════════════════════════════════════════════════ */
+
+/* ── Filter Tabs (unified: replaces .ev-filter-tabs, .ticket-filter-tabs, .admin-filter-tabs) ── */
+.filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.filter-tab {
+  padding: 0.4375rem 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-family: var(--font-body);
+  color: var(--ink-soft);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.filter-tab:hover {
+  background: var(--bg-alt);
+  color: var(--ink);
+}
+
+.filter-tab--active {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+}
+
+.filter-tab--active:hover {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.filter-tab-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.625rem;
+  font-weight: 600;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 10px;
+}
+
+.filter-tab--active .filter-tab-count {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--white);
+}
+
+/* ── Confirm Dialog ── */
+.modal-card--confirm {
+  max-width: 22rem;
+}
+
+.confirm-message {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 0.5rem;
+}
+
+.confirm-detail {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.confirm-btn--danger {
+  background: #dc2626;
+  color: var(--white);
+}
+
+.confirm-btn--danger:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+}
+
+/* ── Admin Empty State ── */
+.admin-empty {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
 }
 

@@ -29,38 +29,41 @@ export const routes: Routes = [
     data: { title: 'Register' },
   },
   {
-    path: 'dashboard',
+    path: '',
     canActivate: [AuthGuard],
-    loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
-    data: { title: 'My Dashboard' },
-  },
-  {
-    path: 'profile',
-    canActivate: [AuthGuard],
-    loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent),
-    data: { title: 'Profile' },
-  },
-  {
-    path: 'tickets',
-    canActivate: [AuthGuard],
-    loadComponent: () => import('./features/tickets/tickets.component').then(m => m.TicketsComponent),
-    data: { title: 'My Tickets' },
-  },
-  {
-    path: 'payments',
-    canActivate: [AuthGuard],
-    loadComponent: () => import('./features/payments/payments.component').then(m => m.PaymentsComponent),
-    data: { title: 'Payments' },
-  },
-  {
-    path: 'browse',
-    canActivate: [AuthGuard],
-    loadComponent: () => import('./features/user-events/user-events.component').then(m => m.UserEventsComponent),
-    data: { title: 'Browse Events' },
+    loadComponent: () => import('./layouts/user-layout.component').then(m => m.UserLayoutComponent),
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
+        data: { title: 'My Dashboard' },
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent),
+        data: { title: 'Profile' },
+      },
+      {
+        path: 'tickets',
+        loadComponent: () => import('./features/tickets/tickets.component').then(m => m.TicketsComponent),
+        data: { title: 'My Tickets' },
+      },
+      {
+        path: 'payments',
+        loadComponent: () => import('./features/payments/payments.component').then(m => m.PaymentsComponent),
+        data: { title: 'Payments' },
+      },
+      {
+        path: 'browse',
+        loadComponent: () => import('./features/user-events/user-events.component').then(m => m.UserEventsComponent),
+        data: { title: 'Browse Events' },
+      },
+    ],
   },
   {
     path: 'admin',
     canActivate: [AuthGuard],
+    loadComponent: () => import('./layouts/admin-layout.component').then(m => m.AdminLayoutComponent),
     children: [
       {
         path: '',

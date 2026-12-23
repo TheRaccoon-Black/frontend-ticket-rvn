@@ -1,15 +1,16 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TicketService } from '../../core/services/ticket.service';
 import { PaymentService } from '../../core/services/payment.service';
-import { AuthService } from '../../core/services/auth.service';
-import { environment } from '../../../environments/environment';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 import { PaginationComponent } from '../../shared/components/pagination.component';
 import { QrCodeComponent } from '../../shared/components/qrcode.component';
+import { PageHeaderComponent } from '../../shared/components/page-header.component';
+import { FilterTabsComponent, FilterTab } from '../../shared/components/filter-tabs.component';
+import { SpinnerComponent } from '../../shared/components/spinner.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { Ticket, Payment } from '../../core/models/ticket.model';
-import { User } from '../../core/models/user.model';
 
 const FILTERS = [
   { key: '', label: 'All' },
@@ -21,80 +22,22 @@ const FILTERS = [
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, StatusBadgeComponent, PaginationComponent, QrCodeComponent],
+  imports: [CommonModule, RouterLink, StatusBadgeComponent, PaginationComponent, QrCodeComponent, PageHeaderComponent, FilterTabsComponent, SpinnerComponent, EmptyStateComponent],
   selector: 'app-tickets',
   template: `
-    <div class="user-page">
+    <app-page-header title="My Tickets" subtitle="Your purchased tickets and purchase history" variant="user">
+      <a routerLink="/events" class="user-btn user-btn--primary">+ Buy Tickets</a>
+    </app-page-header>
 
-      <!-- Sidebar -->
-      <aside class="user-sidebar">
-        <div class="user-sidebar-header">
-          <div class="user-sidebar-logo">R</div>
-          <div class="user-sidebar-brand">RVN<span style="font-weight:300;opacity:0.55">·TICKET</span></div>
-        </div>
+    <!-- Filter Tabs -->
+    <app-filter-tabs
+      [tabs]="filterTabs.map((f) => ({ label: f.label, value: f.key }))"
+      [active]="activeFilter"
+      (selected)="setFilter($event)" />
 
-        <nav class="user-sidebar-nav">
-          <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
-            <span class="nav-icon">▦</span> Dashboard
-          </a>
-          <a routerLink="/profile" routerLinkActive="active">
-            <span class="nav-icon">◉</span> Profile
-          </a>
-          <a routerLink="/tickets" routerLinkActive="active">
-            <span class="nav-icon">▤</span> My Tickets
-          </a>
-          <a routerLink="/payments" routerLinkActive="active">
-            <span class="nav-icon">▢</span> Payments
-          </a>
-          <a routerLink="/browse" routerLinkActive="active">
-            <span class="nav-icon">▣</span> Browse Events
-          </a>
-        </nav>
-
-        <div class="user-sidebar-footer">
-          @if (user; as u) {
-            <div class="user-sidebar-user">
-              @if (u.avatar) {
-                <img class="user-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
-              } @else {
-                <div class="user-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
-              }
-              <div>
-                <div class="user-sidebar-name">{{ u.name }}</div>
-                <div class="user-sidebar-role">{{ u.email }}</div>
-              </div>
-            </div>
-          }
-          <button class="user-sidebar-logout" (click)="logout()">Logout</button>
-        </div>
-      </aside>
-
-      <!-- Main -->
-      <main class="user-main">
-        <div class="user-header">
-          <div>
-            <h1 class="user-title">My Tickets</h1>
-            <p class="user-sub">Your purchased tickets and purchase history</p>
-          </div>
-          <div class="user-header-actions">
-            <a routerLink="/events" class="user-btn user-btn--primary">+ Buy Tickets</a>
-          </div>
-        </div>
-
-        <!-- Filter Tabs -->
-        <div class="ticket-filter-tabs">
-          @for (f of filterTabs; track f.key) {
-            <button
-              class="ticket-filter-tab"
-              [class.ticket-filter-tab--active]="activeFilter === f.key"
-              (click)="setFilter(f.key)"
-            >{{ f.label }}</button>
-          }
-        </div>
-
-        @if (loading) {
-          <div class="user-spinner"></div>
-        } @else if (tickets.length === 0) {
+    @if (loading) {
+      <app-spinner />
+    } @else if (tickets.length === 0) {
           <div class="ticket-empty">
             @if (activeFilter === '') {
               <p class="ticket-empty-title">No tickets yet</p>
@@ -192,12 +135,9 @@ const FILTERS = [
           </div>
           <app-pagination [meta]="meta" (pageChange)="loadPage($event)"></app-pagination>
         }
-      </main>
-    </div>
   `,
 })
 export class TicketsComponent implements OnInit {
-  user: User | null = null;
   tickets: Ticket[] = [];
   meta = { page: 1, perPage: 10, total: 0, totalPages: 1 };
   loading = true;
@@ -210,29 +150,10 @@ export class TicketsComponent implements OnInit {
 
   private ticketService = inject(TicketService);
   private paymentService = inject(PaymentService);
-  private authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
-    this.user = this.authService.getCurrentUser();
-    console.log('[TICKETS] getCurrentUser:', this.user ? JSON.stringify({name: this.user.name, avatar: this.user.avatar, keys: Object.keys(this.user)}) : 'NULL');
-    console.log('[TICKETS] hasToken:', this.authService.hasToken());
-    this.authService.me().subscribe({
-      next: (res: any) => {
-        console.log('[TICKETS] me() response:', JSON.stringify(res));
-        const u = res?.data?.user ?? res?.user ?? res;
-        if (u && this.authService.hasToken()) {
-          this.user = u;
-        }
-        console.log('[TICKETS] user after me():', JSON.stringify(this.user));
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('[TICKETS] me() error:', err);
-        this.cdr.detectChanges();
-      },
-    });
     this.loadTickets();
   }
 
@@ -241,8 +162,8 @@ export class TicketsComponent implements OnInit {
     this.loadTickets();
   }
 
-  setFilter(key: string): void {
-    this.activeFilter = key;
+  setFilter(key: string | number | null): void {
+    this.activeFilter = (key ?? '') as string;
     this.page = 1;
     this.loadTickets();
   }
@@ -318,13 +239,4 @@ export class TicketsComponent implements OnInit {
     });
   }
 
-  resolveUrl(url: string | null): string {
-    if (!url) return '';
-    if (url.startsWith('http')) return url;
-    return `${environment.apiBaseUrl.replace(/\/api$/, '')}${url.startsWith('/') ? '' : '/'}${url}`;
-  }
-
-  logout(): void {
-    this.authService.logout();
-  }
 }

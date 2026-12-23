@@ -1,76 +1,23 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router } from '@angular/router';
 import { UserService } from '../../core/services/user.service';
 import { AuthService } from '../../core/services/auth.service';
+import { PageHeaderComponent } from '../../shared/components/page-header.component';
+import { SpinnerComponent } from '../../shared/components/spinner.component';
 import { environment } from '../../../environments/environment';
 import { User } from '../../core/models/user.model';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, FormsModule, PageHeaderComponent, SpinnerComponent],
   selector: 'app-profile',
   template: `
-    <div class="user-page">
-
-      <!-- Sidebar -->
-      <aside class="user-sidebar">
-        <div class="user-sidebar-header">
-          <div class="user-sidebar-logo">R</div>
-          <div class="user-sidebar-brand">RVN<span style="font-weight:300;opacity:0.55">·TICKET</span></div>
-        </div>
-
-        <nav class="user-sidebar-nav">
-          <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
-            <span class="nav-icon">▦</span> Dashboard
-          </a>
-          <a routerLink="/profile" routerLinkActive="active">
-            <span class="nav-icon">◉</span> Profile
-          </a>
-          <a routerLink="/tickets" routerLinkActive="active">
-            <span class="nav-icon">▤</span> My Tickets
-          </a>
-          <a routerLink="/payments" routerLinkActive="active">
-            <span class="nav-icon">▢</span> Payments
-          </a>
-          <a routerLink="/browse" routerLinkActive="active">
-            <span class="nav-icon">▣</span> Browse Events
-          </a>
-        </nav>
-
-        <div class="user-sidebar-footer">
-          @if (user; as u) {
-            <div class="user-sidebar-user">
-              @if (u.avatar) {
-                <img class="user-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
-              } @else {
-                <div class="user-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
-              }
-              <div>
-                <div class="user-sidebar-name">{{ u.name }}</div>
-                <div class="user-sidebar-role">{{ u.email }}</div>
-              </div>
-            </div>
-          }
-          <button class="user-sidebar-logout" (click)="logout()">Logout</button>
-        </div>
-      </aside>
-
-      <!-- Main content -->
-      <main class="user-main">
-        <div class="user-header">
-          <div>
-            <h1 class="user-title">My Profile</h1>
-            <p class="user-sub">Manage your account and profile details</p>
-          </div>
-        </div>
+        <app-page-header title="My Profile" subtitle="Manage your account and profile details" variant="user" />
 
         @if (loading) {
-          <div class="user-loading">
-            <div class="user-spinner"></div>
-            <p class="user-loading-text">Loading profile…</p>
-          </div>
+          <app-spinner text="Loading profile…" />
         } @else if (user) {
           <div class="profile-grid">
 
@@ -139,8 +86,6 @@ import { User } from '../../core/models/user.model';
 
           </div>
         }
-      </main>
-    </div>
   `,
 })
 export class ProfileComponent implements OnInit {
@@ -258,9 +203,5 @@ export class ProfileComponent implements OnInit {
         },
       });
     }
-  }
-
-  logout(): void {
-    this.authService.logout();
   }
 }

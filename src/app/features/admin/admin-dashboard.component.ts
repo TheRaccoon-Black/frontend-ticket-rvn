@@ -1,12 +1,13 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { EventService } from '../../core/services/event.service';
 import { TicketService } from '../../core/services/ticket.service';
 import { PaymentService } from '../../core/services/payment.service';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { PageHeaderComponent } from '../../shared/components/page-header.component';
 import { User } from '../../core/models/user.model';
 import { environment } from '../../../environments/environment';
 
@@ -47,74 +48,17 @@ interface UserRow {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, StatusBadgeComponent],
+  imports: [CommonModule, RouterLink, StatusBadgeComponent, PageHeaderComponent],
   selector: 'app-admin-dashboard',
   template: `
-    <div class="admin-page">
-
-      <!-- Sidebar -->
-      <aside class="admin-sidebar">
-        <div class="admin-sidebar-header">
-          <div class="admin-sidebar-logo">R</div>
-          <div class="admin-sidebar-brand">RVN<span style="font-weight:300;opacity:0.55">·TICKET</span></div>
-        </div>
-
-        <nav class="admin-sidebar-nav">
-          <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
-            <span class="nav-icon">▦</span> Dashboard
-          </a>
-          <a routerLink="/admin/events" routerLinkActive="active">
-            <span class="nav-icon">▣</span> Events
-          </a>
-          <a routerLink="/admin/tickets" routerLinkActive="active">
-            <span class="nav-icon">▤</span> Tickets
-          </a>
-          <a routerLink="/admin/users" routerLinkActive="active">
-            <span class="nav-icon">◉</span> Users
-          </a>
-          <a routerLink="/admin/payments" routerLinkActive="active">
-            <span class="nav-icon">▢</span> Payments
-          </a>
-          <a routerLink="/admin/content" routerLinkActive="active">
-            <span class="nav-icon">✎</span> Content
-          </a>
-          <a routerLink="/admin/settings" routerLinkActive="active">
-            <span class="nav-icon">⚙</span> Settings
-          </a>
-        </nav>
-
-        <div class="admin-sidebar-footer">
-          @if (user; as u) {
-            <div class="admin-sidebar-user">
-              @if (u.avatar) {
-                <img class="admin-sidebar-avatar" [src]="resolveUrl(u.avatar)" alt="{{ u.name }} avatar">
-              } @else {
-                <div class="admin-sidebar-avatar">{{ u.name?.charAt(0).toUpperCase() || 'U' }}</div>
-              }
-              <div>
-                <div class="admin-sidebar-name">{{ u.name }}</div>
-                <div class="admin-sidebar-role">{{ u.role }}</div>
-              </div>
-            </div>
-          }
-          <button class="admin-sidebar-logout" (click)="logout()">Logout</button>
-        </div>
-      </aside>
-
-      <!-- Main -->
-      <main class="admin-main">
-        <div class="admin-header">
-          <div>
-            <h1 class="admin-title">Dashboard</h1>
-            <p class="admin-sub">Live overview of your ticketing operations</p>
-          </div>
+        <app-page-header title="Dashboard" subtitle="Live overview of your ticketing operations" variant="admin">
           @if (user; as u) {
             <div class="admin-header-user">
               <span class="admin-header-badge">{{ u.role }}</span>
               <span class="admin-header-name">{{ u.name }}</span>
             </div>
           }
-        </div>
+        </app-page-header>
 
         <!-- KPI Row -->
         <div class="admin-stats">
@@ -326,12 +270,10 @@ interface UserRow {
           </div>
 
         </div>
-      </main>
-
-    </div>
   `,
 })
 export class AdminDashboardComponent implements OnInit {
+
   user: User | null = null;
 
   // KPI
@@ -359,15 +301,23 @@ export class AdminDashboardComponent implements OnInit {
   // Recent users
   recentUsers: UserRow[] = [];
 
-  private authService = inject(AuthService);
   private userService = inject(UserService);
   private eventService = inject(EventService);
   private ticketService = inject(TicketService);
   private paymentService = inject(PaymentService);
+  private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     this.user = this.authService.getCurrentUser();
+    this.authService.me().subscribe({
+      next: (res: any) => {
+        const u = res?.data?.user ?? res?.user ?? res;
+        if (u && this.authService.hasToken()) this.user = u;
+        this.cdr.detectChanges();
+      },
+      error: () => this.cdr.detectChanges(),
+    });
     this.loadData();
   }
 
@@ -456,11 +406,6 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
-  resolveUrl(path: string | null): string {
-    if (!path) return '';
-    if (path.startsWith('http') || path.startsWith('data:')) return path;
-    return environment.uploadBaseUrl + path;
-  }
 
   private buildEventStatusBreakdown(events: any[]): void {
     const counts: Record<string, number> = {};
@@ -526,7 +471,4 @@ export class AdminDashboardComponent implements OnInit {
     }));
   }
 
-  logout(): void {
-    this.authService.logout();
-  }
 }
