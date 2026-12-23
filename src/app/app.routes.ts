@@ -29,6 +29,12 @@ export const routes: Routes = [
     data: { title: 'Register' },
   },
   {
+    path: 'dashboard',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
+    data: { title: 'My Dashboard' },
+  },
+  {
     path: 'profile',
     canActivate: [AuthGuard],
     loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent),
@@ -45,6 +51,12 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
     loadComponent: () => import('./features/payments/payments.component').then(m => m.PaymentsComponent),
     data: { title: 'Payments' },
+  },
+  {
+    path: 'browse',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./features/user-events/user-events.component').then(m => m.UserEventsComponent),
+    data: { title: 'Browse Events' },
   },
   {
     path: 'admin',

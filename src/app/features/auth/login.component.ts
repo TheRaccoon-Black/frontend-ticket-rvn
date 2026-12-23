@@ -151,7 +151,7 @@ export class LoginComponent implements OnInit {
         const user = res?.data?.user ?? res?.user;
         const role = user?.role;
         const isAdmin = role === 'ADMIN' || role === 'STAFF';
-        const defaultRedirect = isAdmin ? '/admin' : '/profile';
+        const defaultRedirect = isAdmin ? '/admin' : '/dashboard';
         const params = new URLSearchParams(this.router.url.split('?')[1] || '');
         const redirect = params.get('redirect') || defaultRedirect;
         this.router.navigateByUrl(redirect);

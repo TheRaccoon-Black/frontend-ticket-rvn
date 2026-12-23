@@ -45,4 +45,8 @@ export class TicketService {
   adminUncheck(id: number): Observable<any> {
     return this.http.patch<any>(`${this.apiBase}/admin/${id}/uncheck`, {});
   }
+
+  download(id: number): Observable<Blob> {
+    return this.http.get(`${this.apiBase}/${id}/download`, { responseType: 'blob' });
+  }
 }
