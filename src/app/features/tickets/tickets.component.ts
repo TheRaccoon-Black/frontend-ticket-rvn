@@ -7,6 +7,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { environment } from '../../../environments/environment';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 import { PaginationComponent } from '../../shared/components/pagination.component';
+import { QrCodeComponent } from '../../shared/components/qrcode.component';
 import { Ticket, Payment } from '../../core/models/ticket.model';
 import { User } from '../../core/models/user.model';
 
@@ -20,7 +21,7 @@ const FILTERS = [
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, StatusBadgeComponent, PaginationComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive, StatusBadgeComponent, PaginationComponent, QrCodeComponent],
   selector: 'app-tickets',
   template: `
     <div class="user-page">
@@ -132,6 +133,11 @@ const FILTERS = [
                       <span class="ticket-pass-value">Rp {{ ticket.total | number }}</span>
                     </div>
                   </div>
+                </div>
+
+                <!-- QR: immediately left of the perforation -->
+                <div class="ticket-pass-qr" [attr.aria-label]="'QR code for ticket ' + ticket.code">
+                  <app-qrcode [data]="ticket.code" [size]="88"></app-qrcode>
                 </div>
 
                 <!-- Perforation -->

@@ -6048,6 +6048,29 @@ select.admin-form-input {
   gap: 0.375rem;
 }
 
+.ticket-pass-qr {
+  flex-shrink: 0;
+  width: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  background: #ffffff;
+  line-height: 0;
+}
+
+.ticket-pass-qr .app-qrcode {
+  display: block;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ticket-pass-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .ticket-pass-code-box {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -6141,6 +6164,9 @@ select.admin-form-input {
   }
   .ticket-pass-perf-notch {
     display: none;
+  }
+  .ticket-pass-qr {
+    width: 100%;
   }
   .ticket-pass-right {
     width: 100%;
