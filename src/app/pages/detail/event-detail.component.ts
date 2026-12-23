@@ -65,7 +65,7 @@ import { Subscription } from 'rxjs';
               <div class="event-info-header">
                 @if (event()?.service) {
                   <span class="event-service-tag">
-                    @if (event()?.service?.icon) {
+                    @if (event()?.service?.icon && !event()?.service?.icon?.includes('/')) {
                       <span class="event-service-icon">{{ event()?.service?.icon }}</span>
                     }
                     {{ event()?.service?.name }}
@@ -118,97 +118,58 @@ import { Subscription } from 'rxjs';
                   <div class="event-class-list">
                     @for (cls of event()?.ticketClasses; track cls.id) {
                       <div class="event-class-card">
+                        <div class="event-class-header">
+                          <h4 class="event-class-name">{{ cls.name }}</h4>
+                          <span class="event-class-price">Rp {{ cls.price | number }}</span>
+                        </div>
 
-                        <!-- Image -->
-                        @if (cls.image) {
-                          <div class="event-class-image">
-                            <img [src]="cls.image" [alt]="cls.name">
+                        @if (cls.benefits?.length) {
+                          <div class="event-class-benefits">
+                            <h5 class="event-class-benefits-title">What's included</h5>
+                            <ul class="event-benefits-list">
+                              @for (b of cls.benefits; track $index) {
+                                <li>
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 6L9 17l-5-5"/>
+                                  </svg>
+                                  {{ b }}
+                                </li>
+                              }
+                            </ul>
                           </div>
                         }
 
-                        <div class="event-class-body">
-                          <div class="event-class-header">
-                            <div>
-                              <h4 class="event-class-name">{{ cls.name }}</h4>
-                              @if (cls.location) {
-                                <span class="event-class-location">{{ cls.location }}</span>
-                              }
-                              @if (cls.description) {
-                                <p class="event-class-desc">{{ cls.description }}</p>
-                              }
+                        @if (cls.capacity) {
+                          <div class="event-class-capacity">
+                            <div class="event-capacity-bar">
+                              <div class="event-capacity-fill" [ngStyle]="{'width': capacityPercent(cls) + '%'}"></div>
                             </div>
-                            <span class="event-class-price">Rp {{ cls.price | number }}</span>
+                            <span class="event-capacity-text">
+                              {{ cls.capacity - cls.soldCount }} of {{ cls.capacity }} remaining
+                            </span>
                           </div>
+                        }
 
-                          <!-- Benefits -->
-                          @if (cls.benefits?.length) {
-                            <div class="event-class-benefits">
-                              <h5 class="event-class-benefits-title">What's included</h5>
-                              <ul class="event-benefits-list">
-                                @for (b of cls.benefits; track $index) {
-                                  <li>
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                      <path d="M20 6L9 17l-5-5"/>
-                                    </svg>
-                                    {{ b }}
-                                  </li>
-                                }
-                              </ul>
+                        @if (cls.capacity && cls.soldCount >= cls.capacity) {
+                          <div class="event-class-soldout">Sold out</div>
+                        } @else {
+                          <div class="event-class-buy">
+                            <div class="event-qty">
+                              <button class="event-qty-btn" (click)="decrement(cls.id)"
+                                [disabled]="qtyMap().get(cls.id) ?? 1 <= 1">−</button>
+                              <span class="event-qty-val">{{ qtyMap().get(cls.id) ?? 1 }}</span>
+                              <button class="event-qty-btn" (click)="increment(cls.id, cls)"
+                                [disabled]="qtyMap().get(cls.id) ?? 1 >= 10">+</button>
                             </div>
-                          }
-
-                          <!-- Capacity -->
-                          @if (cls.capacity) {
-                            <div class="event-class-capacity">
-                              <div class="event-capacity-bar">
-                                <div
-                                  class="event-capacity-fill"
-                                  [ngStyle]="{'width': capacityPercent(cls) + '%'}"
-                                ></div>
-                              </div>
-                              <span class="event-capacity-text">
-                                {{ cls.capacity - cls.soldCount }} of {{ cls.capacity }} remaining
-                              </span>
-                            </div>
-                          }
-
-                          <!-- Purchase -->
-                          @if (cls.capacity && cls.soldCount >= cls.capacity) {
-                            <div class="event-class-soldout">Sold out</div>
-                          } @else {
-                            <div class="event-class-buy">
-                              <div class="event-qty">
-                                <button
-                                  class="event-qty-btn"
-                                  (click)="decrement(cls.id)"
-                                  [disabled]="qtyMap().get(cls.id) ?? 1 <= 1"
-                                >
-                                  −
-                                </button>
-                                <span class="event-qty-val">{{ qtyMap().get(cls.id) ?? 1 }}</span>
-                                <button
-                                  class="event-qty-btn"
-                                  (click)="increment(cls.id, cls)"
-                                  [disabled]="qtyMap().get(cls.id) ?? 1 >= 10"
-                                >
-                                  +
-                                </button>
-                              </div>
-
-                              <button
-                                class="event-buy-btn"
-                                [disabled]="buying()"
-                                (click)="buy(cls)"
-                              >
-                                @if (buying() && buyClassId() === cls.id) {
-                                  <span class="events-spinner events-spinner--sm"></span> Buying...
-                                } @else {
-                                  Buy — Rp {{ ((cls.price) * (qtyMap().get(cls.id) ?? 1)) | number }}
-                                }
-                              </button>
-                            </div>
-                          }
-                        </div>
+                            <button class="event-buy-btn" [disabled]="buying()" (click)="buy(cls)">
+                              @if (buying() && buyClassId() === cls.id) {
+                                <span class="events-spinner events-spinner--sm"></span> Buying...
+                              } @else {
+                                Buy — Rp {{ (cls.price * (qtyMap().get(cls.id) ?? 1)) | number }}
+                              }
+                            </button>
+                          </div>
+                        }
 
                         @if (purchaseResponse() && purchaseResponse()?.classId === cls.id) {
                           <div class="event-purchase-success">
@@ -217,11 +178,7 @@ import { Subscription } from 'rxjs';
                               <code class="event-ticket-code">{{ t.code }}</code>
                             }
                             @if (purchaseResponse()?.snapUrl) {
-                              <a
-                                [href]="purchaseResponse()?.snapUrl"
-                                target="_blank"
-                                class="event-pay-btn"
-                              >
+                              <a [href]="purchaseResponse()?.snapUrl" target="_blank" class="event-pay-btn">
                                 Go to Payment Page →
                               </a>
                             }

@@ -205,14 +205,14 @@ interface CalendarWeek {
       @if (faqs().length) {
         <section class="section section-alt">
           <h2 class="section-title">Frequently Asked</h2>
-          <div class="faq-list">
+          <div class="home-faq-list">
             @for (faq of faqs(); track faq.id) {
-              <div class="faq-item">
-                <button class="faq-q" (click)="toggleFaq(faq.id)" [class.faq-q--open]="openFaqId() === faq.id">
+              <div class="home-faq-item">
+                <button class="home-faq-q" (click)="toggleFaq(faq.id)">
                   <span>{{ faq.question }}</span>
-                  <span class="faq-chevron" [class.faq-chevron--open]="openFaqId() === faq.id">+</span>
+                  <span class="home-faq-chevron" [class.home-faq-chevron--open]="openFaqId() === faq.id">+</span>
                 </button>
-                <div class="faq-a" [class.faq-a--open]="openFaqId() === faq.id">
+                <div class="home-faq-a" [class.home-faq-a--open]="openFaqId() === faq.id">
                   <p>{{ faq.answer }}</p>
                 </div>
               </div>
