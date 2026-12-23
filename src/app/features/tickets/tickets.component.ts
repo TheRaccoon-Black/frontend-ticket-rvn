@@ -173,9 +173,13 @@ const FILTERS = [
                   <div class="ticket-pass-actions">
                     @if (ticket.status === 'PENDING') {
                       <button class="user-btn user-btn--amber" (click)="refreshPayment(ticket)">Refresh Payment</button>
-                      <button class="user-btn user-btn--ghost" (click)="downloadTicket()">Download</button>
+                      <button class="user-btn user-btn--ghost" (click)="downloadTicket(ticket)" [disabled]="downloadingId === ticket.id">
+                        {{ downloadingId === ticket.id ? 'Downloading…' : 'Download' }}
+                      </button>
                     } @else if (ticket.status === 'ACTIVE') {
-                      <button class="user-btn user-btn--ghost" (click)="downloadTicket()">Download Ticket</button>
+                      <button class="user-btn user-btn--ghost" (click)="downloadTicket(ticket)" [disabled]="downloadingId === ticket.id">
+                        {{ downloadingId === ticket.id ? 'Downloading…' : 'Download Ticket' }}
+                      </button>
                     } @else if (ticket.status === 'CHECKED_IN' && ticket.checkedInAt) {
                       <p class="ticket-pass-checked">Checked in · {{ ticket.checkedInAt | date: 'MMM d, y · HH:mm' }}</p>
                     } @else if (ticket.status === 'EXPIRED') {
@@ -200,6 +204,7 @@ export class TicketsComponent implements OnInit {
   activeFilter = '';
   filterTabs = FILTERS;
   copiedCode: string | null = null;
+  downloadingId: number | null = null;
   private page = 1;
   private copyTimer: any = null;
 
@@ -291,8 +296,26 @@ export class TicketsComponent implements OnInit {
     });
   }
 
-  downloadTicket(): void {
-    alert('Ticket download will be available soon.');
+  downloadTicket(ticket: Ticket): void {
+    if (this.downloadingId !== null) return;
+    this.downloadingId = ticket.id;
+    this.ticketService.download(ticket.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tiket-${ticket.code}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        this.downloadingId = null;
+      },
+      error: () => {
+        this.downloadingId = null;
+        alert('Failed to download ticket. Please try again.');
+      },
+    });
   }
 
   resolveUrl(url: string | null): string {
