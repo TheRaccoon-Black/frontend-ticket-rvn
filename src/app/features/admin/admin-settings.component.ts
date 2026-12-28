@@ -1,11 +1,8 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { CompanyService, Company, Service } from '../../core/services/company.service';
 import { PageHeaderComponent } from '../../shared/components/page-header.component';
-import { EmptyStateComponent } from '../../shared/components/empty-state.component';
-import { SpinnerComponent } from '../../shared/components/spinner.component';
 import { environment } from '../../../environments/environment';
 
 interface SocialLink {
@@ -15,7 +12,7 @@ interface SocialLink {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent, EmptyStateComponent, SpinnerComponent],
+  imports: [CommonModule, FormsModule, PageHeaderComponent],
   selector: 'app-admin-settings',
   template: `
         <app-page-header title="Settings" subtitle="Manage company profile, social links &amp; services" variant="admin" />

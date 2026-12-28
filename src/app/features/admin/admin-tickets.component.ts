@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { TicketService } from '../../core/services/ticket.service';
 import { EventService } from '../../core/services/event.service';
@@ -26,7 +25,7 @@ interface VerifyResult {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PaginationComponent, PageHeaderComponent, EmptyStateComponent, SpinnerComponent, ConfirmDialogComponent],
+  imports: [CommonModule, FormsModule, PaginationComponent, PageHeaderComponent, EmptyStateComponent, SpinnerComponent, ConfirmDialogComponent],
   selector: 'app-admin-tickets',
   template: `
         <app-page-header title="Tickets" subtitle="Browse, verify, and manage all ticket entries" variant="admin" />

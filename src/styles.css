@@ -5392,6 +5392,14 @@ select.admin-form-input {
   height: 100vh;
 }
 
+@media (max-width: 768px) {
+  .user-main {
+    height: auto;
+    overflow-y: visible;
+    min-height: calc(100vh - 100px);
+  }
+}
+
 .user-header {
   display: flex;
   justify-content: space-between;
@@ -6327,36 +6335,234 @@ select.admin-form-input {
   .user-page {
     flex-direction: column;
   }
+
+  /* Sidebar → top app bar */
   .user-sidebar {
     width: 100%;
     min-width: 100%;
     height: auto;
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--ink);
+  }
+  .user-sidebar-header {
+    padding: 0.5rem 0.75rem;
+    gap: 8px;
+  }
+  .user-sidebar-logo {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.875rem;
+    border-radius: 3px;
+  }
+  .user-sidebar-brand {
+    font-size: 0.8125rem;
   }
   .user-sidebar-nav {
     flex-direction: row;
     overflow-x: auto;
-    padding: 0.75rem;
+    overflow-y: hidden;
+    gap: 2px;
+    padding: 0.375rem 0.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .user-sidebar-nav::-webkit-scrollbar {
+    display: none;
   }
   .user-sidebar-nav a {
     white-space: nowrap;
-    padding: 0.5rem 0.75rem;
+    padding: 0.4375rem 0.75rem;
+    font-size: 0.75rem;
+    gap: 0.375rem;
+    flex-shrink: 0;
+  }
+  .user-sidebar-nav .nav-icon {
+    display: none;
   }
   .user-sidebar-footer {
-    border-top: none;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    padding: 0.75rem;
+    display: none;
   }
+
+  /* Main content */
   .user-main {
-    padding: 1.5rem;
+    width: 100%;
+    padding: 1rem 0.75rem 2rem;
     height: auto;
+    overflow-y: visible;
   }
+
+  /* Dashboard header */
   .user-header {
     flex-direction: column;
     gap: 0.75rem;
+    margin-bottom: 1.25rem;
   }
+  .user-title {
+    font-size: 1.25rem;
+  }
+  .user-sub {
+    font-size: 0.8125rem;
+  }
+  .user-header-actions {
+    width: 100%;
+  }
+  .user-header-actions .user-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 0.625rem;
+    font-size: 0.8125rem;
+  }
+
+  /* Stat cards */
   .user-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    margin-bottom: 1.25rem;
+  }
+  .user-stat-card {
+    padding: 0.75rem 0.875rem;
+    gap: 0.625rem;
+  }
+  .user-stat-icon {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.9375rem;
+    border-radius: 3px;
+  }
+  .user-stat-value {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .user-stat-label {
+    font-size: 0.5625rem;
+    margin-top: 0.125rem;
+  }
+
+  /* Two-column grid → single column */
+  .user-dash-grid {
     grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .user-dash-col {
+    gap: 1rem;
+  }
+
+  /* Panels */
+  .user-panel {
+    border-radius: 4px;
+  }
+  .user-panel-header {
+    padding: 0.875rem 1rem;
+  }
+  .user-panel-title {
+    font-size: 0.875rem;
+  }
+  .user-panel-link {
+    font-size: 0.6875rem;
+  }
+  .user-panel-body {
+    padding: 0.875rem 1rem;
+  }
+
+  /* Table: horizontal scroll */
+  .user-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .user-table {
+    min-width: 480px;
+    font-size: 0.75rem;
+  }
+  .user-table th,
+  .user-table td {
+    padding: 0.5rem 0.625rem;
+  }
+
+  /* Upcoming events */
+  .upcoming-list {
+    gap: 0.5rem;
+  }
+  .upcoming-item {
+    padding: 0.5rem 0.625rem;
+    gap: 0.5rem;
+    border-radius: 4px;
+  }
+  .upcoming-thumb {
+    width: 52px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 3px;
+  }
+  .upcoming-title {
+    font-size: 0.75rem;
+  }
+  .upcoming-meta {
+    font-size: 0.625rem;
+  }
+  .upcoming-arrow {
+    font-size: 0.875rem;
+  }
+
+  /* Empty state */
+  .user-empty {
+    padding: 1rem;
+    font-size: 0.75rem;
+  }
+
+  /* Loading */
+  .user-loading {
+    padding: 2rem 0;
+  }
+
+  /* Profile quick */
+  .profile-quick-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 0.9375rem;
+  }
+  .profile-quick-name {
+    font-size: 0.8125rem;
+  }
+  .profile-quick-email {
+    font-size: 0.6875rem;
+  }
+
+  /* Payment rows */
+  .recent-payment-row {
+    padding: 0.625rem 0;
+  }
+  .recent-payment-ref {
+    font-size: 0.6875rem;
+  }
+  .recent-payment-amount {
+    font-size: 0.8125rem;
+  }
+
+  /* Payment health */
+  .status-bar {
+    height: 6px;
+    border-radius: 3px;
+  }
+  .status-bar-seg {
+    min-width: 4px;
+  }
+  .payment-health-list {
+    gap: 0.375rem;
+  }
+  .payment-health-item {
+    padding: 0.375rem 0;
+    font-size: 0.75rem;
+  }
+  .payment-health-label {
+    font-size: 0.6875rem;
+  }
+  .payment-health-count {
+    font-size: 0.6875rem;
   }
 }
 

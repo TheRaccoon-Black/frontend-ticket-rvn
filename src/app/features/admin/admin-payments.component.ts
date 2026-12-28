@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe, NgStyle } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { Payment, PaymentStatus } from '../../core/models/payment.model';
 import { PaymentService } from '../../core/services/payment.service';
 import { PageHeaderComponent } from '../../shared/components/page-header.component';
@@ -40,7 +39,7 @@ interface PageNum { label: string; isDots: boolean; value: number; }
 
 @Component({
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterLink, NgStyle, FormsModule, PageHeaderComponent, EmptyStateComponent, SpinnerComponent],
+  imports: [CommonModule, DatePipe, NgStyle, FormsModule, PageHeaderComponent, EmptyStateComponent, SpinnerComponent],
   selector: 'app-admin-payments',
   template: `
         <app-page-header title="Payments" subtitle="All transaction records across the platform" variant="admin">

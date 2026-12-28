@@ -1,11 +1,8 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PageHeaderComponent } from '../../shared/components/page-header.component';
-import { EmptyStateComponent } from '../../shared/components/empty-state.component';
-import { SpinnerComponent } from '../../shared/components/spinner.component';
 import { AdminContentService,
   Testimonial, ServiceItem, FaqItem, ContactMessage } from '../../core/services/admin-content.service';
 import { PaymentStatusColor } from '../../core/models/payment.model';
@@ -15,7 +12,7 @@ const FAQ_CATEGORIES = ['TICKETING', 'EVENTS', 'ACCOUNTS', 'PAYMENT', 'GENERAL']
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent, EmptyStateComponent, SpinnerComponent],
+  imports: [CommonModule, FormsModule, PageHeaderComponent],
   selector: 'app-admin-content',
   template: `
         <app-page-header title="Content Management" subtitle="Testimonials, services, FAQ, and contact messages" variant="admin" />

@@ -7,7 +7,6 @@ import { EventService } from '../../core/services/event.service';
 import { TicketService } from '../../core/services/ticket.service';
 import { PaymentService } from '../../core/services/payment.service';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
-import { PageHeaderComponent } from '../../shared/components/page-header.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { User } from '../../core/models/user.model';
 import { environment } from '../../../environments/environment';
@@ -40,7 +39,7 @@ interface RecentPayment {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink, StatusBadgeComponent, PageHeaderComponent, EmptyStateComponent],
+  imports: [CommonModule, RouterLink, StatusBadgeComponent, EmptyStateComponent],
   selector: 'app-dashboard',
   template: `
         <div class="user-header">

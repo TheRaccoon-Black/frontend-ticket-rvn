@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { EventService } from '../../core/services/event.service';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 import { PaginationComponent } from '../../shared/components/pagination.component';
@@ -10,7 +9,6 @@ import { FilterTabsComponent } from '../../shared/components/filter-tabs.compone
 import { ModalShellComponent } from '../../shared/components/modal-shell.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog.component';
 import { SpinnerComponent } from '../../shared/components/spinner.component';
-import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { Event, EventClass, EventClassCreate } from '../../core/models/event.model';
 import { environment } from '../../../environments/environment';
 
@@ -43,7 +41,7 @@ interface ClassForm {
 @Component({
   standalone: true,
   schemas: [NO_ERRORS_SCHEMA],
-  imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent, PaginationComponent, PageHeaderComponent, FilterTabsComponent, ModalShellComponent, ConfirmDialogComponent, SpinnerComponent, EmptyStateComponent],
+  imports: [CommonModule, FormsModule, StatusBadgeComponent, PaginationComponent, PageHeaderComponent, FilterTabsComponent, ModalShellComponent, ConfirmDialogComponent, SpinnerComponent],
   selector: 'app-admin-events',
   template: `
         <app-page-header title="Events" subtitle="Manage all events, ticket classes, and configurations" variant="admin">

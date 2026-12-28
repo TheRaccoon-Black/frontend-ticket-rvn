@@ -306,6 +306,12 @@ export class LandingComponent implements OnInit, OnDestroy {
   }
 
   selectDay(day: CalendarDay): void {
+    this.calendarWeeks.update((weeks) =>
+      weeks.map((w) => ({
+        ...w,
+        days: w.days.map((d) => ({ ...d, isSelected: d.key === day.key })),
+      }))
+    );
     this.selectedDay.set(day);
   }
 
@@ -356,7 +362,7 @@ export class LandingComponent implements OnInit, OnDestroy {
           date,
           inMonth,
           isToday,
-          isSelected: this.selectedDay()?.date.toDateString() === date.toDateString(),
+          isSelected: false,
           events: dayEvents,
         });
       }
@@ -364,6 +370,32 @@ export class LandingComponent implements OnInit, OnDestroy {
       if (w >= 4 && !days[6].inMonth) break;
     }
     this.calendarWeeks.set(weeks);
+
+    // Auto-select: prefer today; if no events today, pick nearest day with events.
+    const allDays = weeks.flatMap((w) => w.days);
+    const todayCell = allDays.find((d) => d.key === todayKey && d.inMonth);
+    if (todayCell && todayCell.events.length > 0) {
+      todayCell.isSelected = true;
+      this.selectedDay.set(todayCell);
+    } else {
+      const todayIdx = todayCell ? todayCell.key : null;
+      const eventDays = allDays.filter((d) => d.inMonth && d.events.length > 0);
+      if (eventDays.length > 0) {
+        if (todayIdx) {
+          // nearest to today: sort by absolute distance
+          eventDays.sort((a, b) => {
+            const aDist = Math.abs(a.date.getTime() - today.getTime());
+            const bDist = Math.abs(b.date.getTime() - today.getTime());
+            return aDist - bDist;
+          });
+        }
+        const pick = eventDays[0];
+        pick.isSelected = true;
+        this.selectedDay.set(pick);
+      } else {
+        this.selectedDay.set(null);
+      }
+    }
   }
 
   private dateKey(d: Date): string {

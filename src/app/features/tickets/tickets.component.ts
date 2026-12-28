@@ -9,7 +9,6 @@ import { QrCodeComponent } from '../../shared/components/qrcode.component';
 import { PageHeaderComponent } from '../../shared/components/page-header.component';
 import { FilterTabsComponent, FilterTab } from '../../shared/components/filter-tabs.component';
 import { SpinnerComponent } from '../../shared/components/spinner.component';
-import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { Ticket, Payment } from '../../core/models/ticket.model';
 
 const FILTERS = [
@@ -22,7 +21,7 @@ const FILTERS = [
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink, StatusBadgeComponent, PaginationComponent, QrCodeComponent, PageHeaderComponent, FilterTabsComponent, SpinnerComponent, EmptyStateComponent],
+  imports: [CommonModule, RouterLink, StatusBadgeComponent, PaginationComponent, QrCodeComponent, PageHeaderComponent, FilterTabsComponent, SpinnerComponent],
   selector: 'app-tickets',
   template: `
     <app-page-header title="My Tickets" subtitle="Your purchased tickets and purchase history" variant="user">
