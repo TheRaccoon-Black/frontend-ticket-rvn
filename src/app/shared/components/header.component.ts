@@ -18,8 +18,10 @@ import { User } from '../../core/models/user.model';
       <div class="nav-links">
         @if (home()) {
           <a routerLink="/events" class="nav-link">Events</a>
+          <a routerLink="/gallery" class="nav-link">Gallery</a>
         } @else {
           <a routerLink="/" class="nav-link">Home</a>
+          <a routerLink="/gallery" class="nav-link">Gallery</a>
         }
         @if (user()) {
           <a routerLink="/dashboard" class="nav-link">Dashboard</a>

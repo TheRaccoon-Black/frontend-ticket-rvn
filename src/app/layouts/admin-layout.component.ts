@@ -26,6 +26,9 @@ import { environment } from '../../environments/environment';
           <a routerLink="/admin/events" routerLinkActive="active">
             <span class="nav-icon">▣</span> Events
           </a>
+          <a routerLink="/admin/gallery" routerLinkActive="active">
+            <span class="nav-icon">▧</span> Gallery
+          </a>
           <a routerLink="/admin/tickets" routerLinkActive="active">
             <span class="nav-icon">▤</span> Tickets
           </a>

@@ -19,6 +19,11 @@ export const routes: Routes = [
     data: { title: 'Event Detail' },
   },
   {
+    path: 'gallery',
+    loadComponent: () => import('./features/gallery/gallery.component').then(m => m.GalleryComponent),
+    data: { title: 'Gallery' },
+  },
+  {
     path: 'login',
     loadComponent: () => import('./features/auth/login.component').then(m => m.LoginComponent),
     data: { title: 'Login' },
@@ -80,6 +85,11 @@ export const routes: Routes = [
         path: 'events',
         loadComponent: () => import('./features/admin/admin-events.component').then(m => m.AdminEventsComponent),
         data: { title: 'Admin - Events' },
+      },
+      {
+        path: 'gallery',
+        loadComponent: () => import('./features/admin/admin-gallery.component').then(m => m.AdminGalleryComponent),
+        data: { title: 'Admin - Gallery' },
       },
       {
         path: 'users',

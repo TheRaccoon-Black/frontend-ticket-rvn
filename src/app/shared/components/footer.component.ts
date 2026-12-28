@@ -24,6 +24,7 @@ import { User } from '../../core/models/user.model';
             <h4>Navigate</h4>
             <a routerLink="/">Home</a>
             <a routerLink="/events">Events</a>
+            <a routerLink="/gallery">Gallery</a>
             @if (user()) {
               <a routerLink="/dashboard">Dashboard</a>
             } @else {

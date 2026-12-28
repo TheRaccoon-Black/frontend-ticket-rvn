@@ -13,6 +13,13 @@ export interface EventClass {
   eventId: number;
 }
 
+export interface EventGalleryItem {
+  id: number;
+  url: string;
+  caption: string | null;
+  sortOrder: number;
+}
+
 export interface Event {
   id: number;
   title: string;
@@ -26,6 +33,7 @@ export interface Event {
   serviceId: number | null;
   service?: { id: number; name: string; slug: string; description?: string; icon: string | null };
   ticketClasses: EventClass[];
+  gallery?: EventGalleryItem[];
 }
 
 export interface EventCreate {

@@ -15,7 +15,12 @@ import { EventService } from '../../core/services/event.service';
 import { CompanyService, Company, Service } from '../../core/services/company.service';
 import { TestimonialService, Testimonial } from '../../core/services/testimonial.service';
 import { FaqService, Faq } from '../../core/services/faq.service';
-import { Event } from '../../core/models/event.model';
+import { Event, EventGalleryItem } from '../../core/models/event.model';
+
+interface GalleryEntry {
+  item: EventGalleryItem;
+  event: Event;
+}
 
 interface CalendarDay {
   key: string;
@@ -58,20 +63,30 @@ interface CalendarWeek {
               <a routerLink="/events" class="btn btn-ghost">Browse Events</a>
             </div>
           </div>
-          <div class="hero-stat">
-            <div class="stat-item">
-              <span class="stat-num">{{ events().length }}</span>
-              <span class="stat-label">Upcoming Events</span>
+          @if (company()?.heroImage) {
+            <div class="hero-media">
+              <div class="hero-media-frame">
+                <img [src]="company()?.heroImage" [alt]="company()?.name || 'Event hero'" class="hero-media-img">
+                <span class="hero-media-tag">Live Event</span>
+                <div class="hero-media-perf"></div>
+              </div>
             </div>
-            <div class="stat-item">
-              <span class="stat-num">{{ services().length }}</span>
-              <span class="stat-label">Services</span>
+          } @else {
+            <div class="hero-stat">
+              <div class="stat-item">
+                <span class="stat-num">{{ events().length }}</span>
+                <span class="stat-label">Upcoming Events</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num">{{ services().length }}</span>
+                <span class="stat-label">Services</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num">{{ testimonials().length }}</span>
+                <span class="stat-label">Testimonials</span>
+              </div>
             </div>
-            <div class="stat-item">
-              <span class="stat-num">{{ testimonials().length }}</span>
-              <span class="stat-label">Testimonials</span>
-            </div>
-          </div>
+          }
         </div>
       </section>
 
@@ -188,6 +203,29 @@ interface CalendarWeek {
                   </div>
                 </div>
               </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- GALLERY -->
+      @if (galleryEntries().length) {
+        <section class="section">
+          <div class="section-header">
+            <h2 class="section-title">Recent Moments</h2>
+            <a routerLink="/gallery" class="landing-gallery-more">See full gallery →</a>
+          </div>
+          <div class="landing-gallery-grid">
+            @for (entry of galleryEntries(); track entry.item.id) {
+              <a [routerLink]="['/events', entry.event.slug]" class="landing-gallery-item">
+                <div class="landing-gallery-frame">
+                  <img [src]="entry.item.url" [alt]="entry.item.caption || entry.event.title" loading="lazy">
+                </div>
+                <div class="landing-gallery-caption">
+                  <span class="landing-gallery-cap">{{ entry.item.caption || entry.event.title }}</span>
+                  <span class="landing-gallery-event">{{ entry.event.title }}</span>
+                </div>
+              </a>
             }
           </div>
         </section>
@@ -328,6 +366,13 @@ export class LandingComponent implements OnInit, OnDestroy {
 
   starArray(n: number): string[] {
     return Array.from({ length: 5 }, (_, i) => (i < n ? '★' : '☆'));
+  }
+
+  galleryEntries(): GalleryEntry[] {
+    return this.events()
+      .filter((e) => e.gallery && e.gallery.length > 0)
+      .flatMap((e) => e.gallery!.map((g) => ({ item: g, event: e })))
+      .slice(0, 8);
   }
 
   private buildCalendar(events: Event[]): void {

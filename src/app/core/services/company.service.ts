@@ -11,6 +11,7 @@ export interface Company {
   tagline: string | null;
   about: string | null;
   logo: string | null;
+  heroImage: string | null;
   address: string | null;
   phone: string | null;
   email: string | null;
@@ -35,12 +36,34 @@ export class CompanyService {
 
   constructor(private http: HttpClient) {}
 
+  private resolveUrl(path: string | null | undefined): string | null {
+    if (!path) return null;
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    return `${environment.uploadBaseUrl}${path}`;
+  }
+
+  private hydrate(company: Company | null): Company | null {
+    if (!company) return company;
+    company.logo = this.resolveUrl(company.logo);
+    company.heroImage = this.resolveUrl(company.heroImage);
+    if (company.services) {
+      company.services = company.services.map((s) => {
+        s.icon = this.resolveUrl(s.icon) as string;
+        return s;
+      });
+    }
+    return company;
+  }
+
   get(): Observable<{ company: Company | null; services: Service[] }> {
     return this.http.get<any>(`${this.apiBase}/company`).pipe(
-      map((res) => ({
-        company: res.data?.company || null,
-        services: res.data?.company?.services || [],
-      })),
+      map((res) => {
+        const company = this.hydrate(res.data?.company || null);
+        return {
+          company,
+          services: company?.services || [],
+        };
+      }),
       catchError(() => of({ company: null, services: [] as Service[] }))
     );
   }

@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
-import { Event, EventClass, EventClassCreate } from '../models/event.model';
+import { Event, EventClass, EventClassCreate, EventGalleryItem } from '../models/event.model';
 
 @Injectable({ providedIn: 'root' })
 export class EventService {
@@ -26,7 +26,59 @@ export class EventService {
         return cls;
       });
     }
+    if (e.gallery) {
+      e.gallery = e.gallery.map((g: any) => {
+        g.url = this.resolveUrl(g.url);
+        return g;
+      });
+    }
     return e as Event;
+  }
+
+  getGallery(eventId: number): Observable<EventGalleryItem[]> {
+    return this.http.get<any>(`${this.apiBase}/${eventId}/gallery`).pipe(
+      map((res) => {
+        const items = (res.data?.gallery || []).map((g: any) => {
+          g.url = this.resolveUrl(g.url);
+          return g;
+        });
+        return items;
+      }),
+    );
+  }
+
+  adminCreateGallery(eventId: number, data: { image?: File; url?: string; caption?: string; sortOrder?: number }): Observable<EventGalleryItem> {
+    const formData = new FormData();
+    if (data.image) formData.append('image', data.image);
+    if (data.url) formData.append('url', data.url);
+    if (data.caption !== undefined) formData.append('caption', String(data.caption));
+    if (data.sortOrder !== undefined) formData.append('sortOrder', String(data.sortOrder));
+    return this.http.post<any>(`${this.apiBase}/admin/${eventId}/gallery`, formData).pipe(
+      map((res) => {
+        const item = res.data?.galleryItem || res.data;
+        item.url = this.resolveUrl(item.url);
+        return item;
+      }),
+    );
+  }
+
+  adminUpdateGallery(galleryId: number, data: { image?: File; url?: string; caption?: string; sortOrder?: number }): Observable<EventGalleryItem> {
+    const formData = new FormData();
+    if (data.image) formData.append('image', data.image);
+    if (data.url) formData.append('url', data.url);
+    if (data.caption !== undefined) formData.append('caption', String(data.caption));
+    if (data.sortOrder !== undefined) formData.append('sortOrder', String(data.sortOrder));
+    return this.http.patch<any>(`${this.apiBase}/admin/gallery/${galleryId}`, formData).pipe(
+      map((res) => {
+        const item = res.data?.galleryItem || res.data;
+        item.url = this.resolveUrl(item.url);
+        return item;
+      }),
+    );
+  }
+
+  adminDeleteGallery(galleryId: number): Observable<any> {
+    return this.http.delete(`${this.apiBase}/admin/gallery/${galleryId}`);
   }
 
   list(filters: { status?: string; featured?: boolean; search?: string; page?: number; perPage?: number } = {}): Observable<Event[]> {

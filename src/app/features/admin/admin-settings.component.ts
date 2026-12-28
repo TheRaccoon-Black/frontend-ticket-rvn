@@ -103,6 +103,27 @@ interface SocialLink {
                     </div>
                   </div>
 
+                  <!-- Hero Image -->
+                  <div class="settings-field">
+                    <label class="admin-form-label">Hero Image <span class="admin-form-hint">(landing page hero)</span></label>
+                    <div class="settings-logo-area">
+                      @if (company.heroImage) {
+                        <div class="settings-logo-box">
+                          <img [src]="resolveUrl(company.heroImage)" alt="Hero image">
+                          <button class="settings-logo-remove" (click)="removeHeroImage()" title="Remove hero image">✕</button>
+                        </div>
+                      } @else {
+                        <div class="settings-logo-box settings-logo-box--empty">
+                          <span>No hero image</span>
+                        </div>
+                      }
+                      <label class="settings-logo-btn">
+                        <input type="file" accept="image/*" (change)="onHeroImageFileSelected($event)" hidden>
+                        {{ heroImageFile ? heroImageFile.name : 'Upload hero image' }}
+                      </label>
+                    </div>
+                  </div>
+
                 </div>
               </div>
 
@@ -204,6 +225,7 @@ export class AdminSettingsComponent implements OnInit {
 
   company: Partial<Company> = {};
   logoFile: File | null = null;
+  heroImageFile: File | null = null;
   socialLinks: SocialLink[] = [];
   services: Service[] = [];
 
@@ -241,6 +263,17 @@ export class AdminSettingsComponent implements OnInit {
   removeLogo(): void {
     this.company.logo = null;
     this.logoFile = null;
+  }
+
+  onHeroImageFileSelected(ev: Event): void {
+    const input = ev.target as HTMLInputElement;
+    this.heroImageFile = input.files?.[0] || null;
+    this.cdr.detectChanges();
+  }
+
+  removeHeroImage(): void {
+    this.company.heroImage = null;
+    this.heroImageFile = null;
   }
 
   addSocialLink(): void {
@@ -281,11 +314,17 @@ export class AdminSettingsComponent implements OnInit {
       // explicitly clear logo
       fd.append('logo', '');
     }
+    if (this.heroImageFile) fd.append('heroImage', this.heroImageFile);
+    if (this.company.heroImage === null && !this.heroImageFile) {
+      // explicitly clear hero image
+      fd.append('heroImage', '');
+    }
 
     this.companyService.adminUpdate(fd).subscribe({
       next: (updated: Company) => {
         this.company = { ...updated };
         this.logoFile = null;
+        this.heroImageFile = null;
         this.saving = false;
         this.saveMsg = 'Settings saved successfully.';
         setTimeout(() => { this.saveMsg = ''; }, 4000);
