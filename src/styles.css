@@ -5041,6 +5041,30 @@ select.admin-form-input {
   justify-content: center;
 }
 
+.ticket-verify-scan-btn {
+  white-space: nowrap;
+  justify-content: center;
+}
+
+.ticket-verify-scan-icon {
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .ticket-verify-input-row {
+    flex-wrap: wrap;
+  }
+  .ticket-verify-input {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .ticket-verify-scan-btn,
+  .ticket-verify-btn {
+    flex: 1 1 auto;
+  }
+}
+
 .ticket-verify-result {
   border-radius: 3px;
   padding: 0.75rem 0.875rem;

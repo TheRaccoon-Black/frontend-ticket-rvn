@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
@@ -9,6 +9,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header.compone
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { SpinnerComponent } from '../../shared/components/spinner.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog.component';
+import { QrScannerComponent } from '../../shared/components/qr-scanner.component';
 import { Ticket } from '../../core/models/ticket.model';
 import { Event, EventClass } from '../../core/models/event.model';
 import { environment } from '../../../environments/environment';
@@ -25,7 +26,8 @@ interface VerifyResult {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginationComponent, PageHeaderComponent, EmptyStateComponent, SpinnerComponent, ConfirmDialogComponent],
+  imports: [CommonModule, FormsModule, PaginationComponent, PageHeaderComponent, EmptyStateComponent, SpinnerComponent, ConfirmDialogComponent, QrScannerComponent],
+  schemas: [NO_ERRORS_SCHEMA],
   selector: 'app-admin-tickets',
   template: `
         <app-page-header title="Tickets" subtitle="Browse, verify, and manage all ticket entries" variant="admin" />
@@ -47,6 +49,13 @@ interface VerifyResult {
                 [disabled]="verifying"
                 autocomplete="off"
                 spellcheck="false">
+              <button
+                class="app-btn app-btn--ghost ticket-verify-scan-btn"
+                (click)="openScanner()"
+                [disabled]="verifying"
+                title="Scan QR code with camera">
+                <span class="ticket-verify-scan-icon" aria-hidden="true">▣</span> Scan QR
+              </button>
               <button
                 class="app-btn app-btn--primary ticket-verify-btn"
                 (click)="doVerify()"
@@ -263,6 +272,11 @@ interface VerifyResult {
           <app-confirm-dialog [message]="confirmMsg" (confirm)="onConfirm()" (cancel)="onCancelConfirm()" />
         }
 
+        <!-- QR scanner -->
+        @if (scannerOpen) {
+          <app-qr-scanner (scanned)="onQrScanned($event)" (closed)="scannerOpen = false" />
+        }
+
   `,
 })
 export class AdminTicketsComponent implements OnInit {
@@ -282,6 +296,7 @@ export class AdminTicketsComponent implements OnInit {
   verifyCode = '';
   verifyResult: VerifyResult | null = null;
   verifying = false;
+  scannerOpen = false;
 
   statusChips = [
     { label: 'All', value: '' },
@@ -415,6 +430,22 @@ export class AdminTicketsComponent implements OnInit {
   verifyFromRow(t: Ticket): void {
     this.verifyCode = t.code;
     this.doVerify();
+  }
+
+  openScanner(): void {
+    this.scannerOpen = true;
+  }
+
+  onQrScanned(raw: string): void {
+    this.scannerOpen = false;
+    this.verifyCode = this.extractCode(raw);
+    this.doVerify();
+  }
+
+  private extractCode(raw: string): string {
+    const trimmed = raw.trim();
+    const candidate = trimmed.includes('/') ? trimmed.split('/').filter(Boolean).pop() || trimmed : trimmed;
+    return candidate.toUpperCase();
   }
 
   uncheckTicket(t: Ticket): void {
