@@ -141,6 +141,7 @@ interface GalleryForm {
     .ag-toolbar {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 0.75rem;
       padding: 0.75rem 1rem;
       margin-bottom: 1.25rem;
@@ -154,10 +155,12 @@ interface GalleryForm {
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--ink-muted);
+      flex-shrink: 0;
     }
 
     .ag-toolbar-select {
-      flex: 1;
+      flex: 1 1 12rem;
+      min-width: 0;
       max-width: 24rem;
       padding: 0.4375rem 0.75rem;
       border: 1px solid var(--border);
@@ -167,11 +170,24 @@ interface GalleryForm {
       color: var(--ink);
       background: var(--white);
       cursor: pointer;
+      text-overflow: ellipsis;
     }
 
     .ag-count {
       font-size: 0.75rem;
       color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .ag-toolbar {
+        padding: 0.625rem 0.75rem;
+      }
+
+      .ag-toolbar-select {
+        flex-basis: 100%;
+        max-width: none;
+      }
     }
 
     .ag-grid {
