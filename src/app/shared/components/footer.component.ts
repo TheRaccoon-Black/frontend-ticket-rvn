@@ -26,7 +26,7 @@ import { User } from '../../core/models/user.model';
             <a routerLink="/events">Events</a>
             <a routerLink="/gallery">Gallery</a>
             @if (user()) {
-              <a routerLink="/dashboard">Dashboard</a>
+              <a [routerLink]="dashboardLink()">Dashboard</a>
             } @else {
               <a routerLink="/login">Sign In</a>
               <a routerLink="/register">Register</a>
@@ -46,4 +46,9 @@ export class FooterComponent {
   user = toSignal(this.authService.currentUser$, {
     initialValue: this.authService.getCurrentUser(),
   });
+
+  dashboardLink(): string {
+    const role = this.user()?.role;
+    return role === 'ADMIN' || role === 'STAFF' ? '/admin' : '/dashboard';
+  }
 }

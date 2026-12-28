@@ -31,7 +31,14 @@ export class AuthService {
   private loadUser(): User | null {
     try {
       const raw = localStorage.getItem(this.userKey);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const user = parsed?.data?.user ?? parsed?.user ?? parsed;
+      if (!user || typeof user !== 'object' || !user.role) return null;
+      if (user !== parsed) {
+        localStorage.setItem(this.userKey, JSON.stringify(user));
+      }
+      return user;
     } catch {
       return null;
     }
@@ -74,10 +81,12 @@ export class AuthService {
   }
 
   me(): Observable<User> {
-    return this.http.get<User>(`${this.apiBase}/me`).pipe(
-      tap((user) => {
+    return this.http.get<any>(`${this.apiBase}/me`).pipe(
+      map((res) => {
+        const user: User = res?.data?.user ?? res?.user ?? res;
         const token = this.getToken();
-        if (token) this.setSession(user, token);
+        if (user && token) this.setSession(user, token);
+        return user;
       })
     );
   }

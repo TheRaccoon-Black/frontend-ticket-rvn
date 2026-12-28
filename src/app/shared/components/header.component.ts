@@ -24,7 +24,7 @@ import { User } from '../../core/models/user.model';
           <a routerLink="/gallery" class="nav-link">Gallery</a>
         }
         @if (user()) {
-          <a routerLink="/dashboard" class="nav-link">Dashboard</a>
+          <a [routerLink]="dashboardLink()" class="nav-link">Dashboard</a>
           <button class="nav-link nav-link--ghost" (click)="logout()">Log out</button>
         } @else {
           <a routerLink="/login" class="nav-link">Sign In</a>
@@ -44,6 +44,11 @@ export class HeaderComponent {
 
   home(): boolean {
     return this.router.url === '/';
+  }
+
+  dashboardLink(): string {
+    const role = this.user()?.role;
+    return role === 'ADMIN' || role === 'STAFF' ? '/admin' : '/dashboard';
   }
 
   logout(): void {
